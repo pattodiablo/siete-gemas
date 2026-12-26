@@ -48,6 +48,13 @@ Para verlo sin perder, abre el juego con `?derrota`, por ejemplo http://localhos
 ## El mazo
 
 68 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 2 corazones, 3 Eclipse, 3 Tributo y 1 Calavera.
+Las cartas usadas no vuelven: se sigue sacando del mismo mazo hasta que entra uno nuevo completo. Eso nunca pasa a mitad de una ronda, sino en dos momentos, con un barajado corto (`mazoNuevo()`):
+
+- Al vencer al ser, antes de que aparezca el siguiente.
+- Al terminar una ronda, si las cartas que quedan no alcanzan para la ronda más larga posible (`alcanza()`).
+
+Para verlo sin jugar, abre el juego con `?mazo`, por ejemplo http://localhost:5173/?mazo.
+
 Si cambias `baraja()`, prueba antes las cantidades con `python3 herramientas/equilibrio.py`.
 
 ## Antes de cada partida

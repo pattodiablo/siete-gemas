@@ -346,7 +346,7 @@ $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.ga
 
 // ---------- habla: globo, boca y sílabas al mismo tiempo
 let habla=null;const globo=$('globo'),pg_=globo.firstElementChild;
-const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',pregunta:'duda',lleno:'mofa',llenoAlma:'mofa',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
+const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',pregunta:'duda',lleno:'mofa',llenoAlma:'mofa',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',mazo:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
 function di(k,{dura=1.7}={}){const op=FR[k].filter(t=>FR[k].length<2||t!==dicho[k]),txt=dicho[k]=azar(op);const oye=suena(VOZ[k]);
  habla={txt,oye,i:0,t:0,dura:dura+txt.length*.028,fin:0};pg_.textContent=txt;globo.classList.add('si')}
 const calla=()=>{habla=null;ser.bocaM=0;globo.classList.remove('si')};
@@ -357,7 +357,7 @@ function hablaPaso(dt){
  if(!h.oye){h.t-=dt;if(h.i<h.txt.length&&h.t<=0){const c=h.txt[h.i++].toLowerCase().normalize('NFD')[0];ser.bocaM='ao'.includes(c)?.95:'eiu'.includes(c)?.5:0;h.t=.05}else if(h.i>=h.txt.length)ser.bocaM=0}
  if(h.fin>h.dura)calla()}
 const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema multiplica tu golpe.'],ense2:['Pero si un número se repite… ¡pierdes la ronda!'],
- baraja:['Barajo yo. No parpadees.','Que las estrellas se revuelvan…','Mezclo tu suerte, mortal.'],corta:['Ahora tú: toca donde quieras partir el mazo.'],
+ baraja:['Barajo yo. No parpadees.','Que las estrellas se revuelvan…','Mezclo tu suerte, mortal.'],mazo:['Mazo nuevo. Suerte nueva… o no.','Se acaba el mazo. ¡Barajo otro!','Mazo nuevo. Olvida lo que contaste.'],corta:['Ahora tú: toca donde quieras partir el mazo.'],
  cortado:['¿Justo ahí? Qué mal lugar.','Tú lo partiste. Luego no llores.','Mmm… interesante corte.'],otra:['¿Otra vez tú? Me encanta.'],derrota:['¡Nooo… mi capucha…!'],inicio:['Siete gemas. Un mazo. ¿Te atreves, mortal?'],
  poco:['Una carta… qué valiente.','Vas bien. Sospechosamente bien.','Mmm… sigue, sigue.','Eso lo saca hasta mi abuela.'],
  medio:['¿Otra… mortal?','Yo que tú… pediría otra.','¿Escuchas eso? Es tu suerte huyendo.','Te tiembla el guante.'],
@@ -379,6 +379,8 @@ try{J.mejor=+localStorage.getItem('sg-mejor')||1;J.venc=+localStorage.getItem('s
 const guardaPlaneta=()=>{try{localStorage.setItem('sg-venc',J.venc);localStorage.setItem('sg-planetas',J.planetas)}catch{}};
 function baraja(){const m=[];for(let n=1;n<=13;n++)for(let i=0;i<4;i++)m.push(n);for(let i=0;i<4;i++)m.push('mas');for(let i=0;i<2;i++)m.push('vida');for(let i=0;i<3;i++)m.push('doble','eclipse','tributo');m.push('calavera');for(let i=m.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[m[i],m[k]]=[m[k],m[i]]}J.mazo=m}
 const nums=()=>J.mano.map(c=>c.userData.tipo),suma=()=>nums().reduce((a,b)=>a+b,0)+J.extra.length*3,por2=()=>2**J.dobles.length,total=()=>suma()*Math.max(1,J.mano.length)*por2();
+// la ronda más larga posible: siete números (o seis y la carta que la termina), todas las que van aparte y una más por cada corazón
+const alcanza=()=>{const n=t=>J.mazo.filter(c=>c===t).length;return J.mazo.length>=7+n('mas')+n('doble')+n('tributo')+2*n('vida')+guardados()};
 const guardados=()=>J.reserva.filter(Boolean).length;
 const riesgo=()=>{const h=new Set(nums());return J.mazo.filter(c=>c==='calavera'||h.has(c)).length/Math.max(1,J.mazo.length)};
 const SVGA='<svg viewBox="0 0 34 40"><path d="M17 2C9 9 4 16 4 24a13 13 0 0 0 26 0C30 16 25 9 17 2z" fill="#49d9e8" stroke="#0b0812" stroke-width="3"/><path d="M17 14c-4 4-6 8-6 12a6 6 0 0 0 12 0c0-4-2-8-6-12z" fill="#e8fdff"/></svg>';
@@ -411,7 +413,6 @@ async function voltea(c,{s}=FRENTE){
  await anima(.26,u=>{u<.5?c.quaternion.slerpQuaternions(q0,qm,u*2):c.quaternion.slerpQuaternions(qm,q1,u*2-1);c.scale.setScalar(s*(1+.18*Math.sin(Math.PI*u)))});}
 async function pedir(){
  if(J.ocupado)return;J.ocupado=true;audio();calla();SON.toque();ACC.pedir();const r=J.r=riesgo();pinta();
- if(J.mazo.length<8)baraja();
  await espera(.32);ser.m.gx=-6;ser.m.gy=62;ser.m.lean=-.03;await espera(.14);
  const tipo=J.mazo.pop(),c=nuevaCarta(tipo);pon(c,MAZO);SON.carta();ser.m.gx=26;ser.m.gy=-26;ser.m.giro=0;
  await va(c,FRENTE,.42,{arco:1.2,e:sale});ser.m.gx=ser.m.gy=0;ser.m.lean=0;
@@ -460,7 +461,7 @@ async function eclipsa(c){
  SON.eclipse();flash('#fff0d0',.4);chispas(c.position.clone(),COL[6],26,3);const hay=[...J.mano,...aparte()];hay.forEach(o=>halo2(o,0xfff0d0,1));di('eclipse',{dura:.9});
  await espera(1.35);const lista=total()?[c]:[c,...hay];if(!total()){J.dobles=[]}
  await Promise.all(lista.map(o=>{const s=o.scale.x;return anima(.25,u=>o.scale.setScalar(s*(1-u)+.001)).then(()=>quita(o))}));
- if(total())return descarga(1);libre()}
+ if(total())return descarga(1);await finRonda()}
 
 // número repetido (rep es la carta que ya estaba) o Calavera (sin rep)
 async function pierde(c,rep){
@@ -476,7 +477,7 @@ async function pierde(c,rep){
  await Promise.all(todas.map((o,i)=>{const p=o.position.clone(),v=V3((Math.random()-.5)*3,1.5+Math.random()*2,1+Math.random()),g=(Math.random()-.5)*.3,s=o.scale.x;return espera(i*.03).then(()=>anima(.85,u=>{o.position.set(p.x+v.x*u,p.y+v.y*u-9*u*u,p.z+v.z*u);o.rotateZ(g);o.rotateX(g*.6);o.scale.setScalar(s*(1-.3*u))},u=>u))}));todas.forEach(quita);
  await espera(.5);ser.m.lean=0;ser.m.nod=0;
  if(J.almas<=0)return fin();
- libre()}
+ await finRonda()}
 
 async function descarga(mult){
  const n=J.mano.length,poder=total()*mult,or=[];for(let i=0;i<n;i++)or.push([pos(i),COL[i]]);if(!or.length)or.push([punta(),COL[2]]);
@@ -489,7 +490,9 @@ async function descarga(mult){
  di(poder<J.vidaMax*.25?'poquito':'dano');await espera(1.15);ser.m.lean=0;
  if(J.vida<=0)return sube();
  const cura=Math.min(J.vidaMax-J.vida,Math.round(J.vidaMax*.25));if(cura>0){J.vida+=cura;cifra('+'+cura,1);pinta();SON.vida();for(let i=0;i<4;i++)chispas(cabeza.clone().add(V3((Math.random()-.5)*2,-.6,0)),COL[2],5,1.6);di('cura',{dura:1.1});await espera(.5)}
- libre()}
+ await finRonda()}
+// entre una ronda y otra: si el mazo no alcanza para la siguiente, el ser baraja uno nuevo
+async function finRonda(){if(!alcanza()){await espera(.7);di('mazo');await mazoNuevo()}libre()}
 // botón Atacar
 async function guardar(){if(J.ocupado||!total())return;J.ocupado=true;audio();calla();pinta();await descarga(1)}
 async function siete(){J.siete=true;pinta();SON.siete();ACC.siete();J.mano.forEach((o,i)=>halo2(o,COL[i],1));ser.golpe=.5;di('siete',{dura:.8});cifra('¡7 gemas! ×2');await espera(2);await descarga(2)}
@@ -500,9 +503,10 @@ async function sube(){di('derrota',{dura:3});ser.m.nod=.9;ser.m.lean=-.05;ser.go
  let cae=0;await anima(1.25,u=>{DIS.value=u;if(u>cae){cae+=.07;chispas(px(230+Math.random()*300,120+u*520,-2),COL[5],4,1.5)}if(u>.62&&habla)calla();if(u>.7)callaVoz(.3)},u=>u);
  DIS.value=1;calla();callaVoz(.1);ser.boca=0;await espera(.35);
  J.venc++;guardaPlaneta();await ganaFase(Math.min(J.venc,REGLA.cada));let regalo=false;if(J.venc>=REGLA.cada){regalo=await chasquido();J.venc=0;if(regalo)J.planetas++;guardaPlaneta()}
+ if(regalo)amanece();await mazoNuevo();   // con el ser fuera de escena
  J.nivel++;J.vidaMax=120+60*(J.nivel-1);J.vida=J.vidaMax;J.almas=regalo?3:Math.min(3,J.almas+1);if(J.nivel>J.mejor){J.mejor=J.nivel;try{localStorage.setItem('sg-mejor',J.mejor)}catch{}}
- baraja();const c=new T.Color(TINTE[(J.nivel-1)%TINTE.length]);[...capas,garraD].forEach(m=>m.material.color.copy(c));ser.m.nod=0;ser.m.lean=0;ser.lean=0;ser.nod=0;pinta();
- cifra('Nivel '+J.nivel);SON.siete();amanece();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di(J.venc===REGLA.cada-1?'casi':'sube');await espera(.6);
+ const c=new T.Color(TINTE[(J.nivel-1)%TINTE.length]);[...capas,garraD].forEach(m=>m.material.color.copy(c));ser.m.nod=0;ser.m.lean=0;ser.lean=0;ser.nod=0;pinta();
+ cifra('Nivel '+J.nivel);SON.siete();if(!regalo)amanece();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di(J.venc===REGLA.cada-1?'casi':'sube');await espera(.6);
  if(regalo){await espera(.8);const c=nuevaCarta('vida');pon(c,MAZO);SON.carta();await va(c,FRENTE,.42,{arco:1.2,e:sale});await voltea(c);halo2(c,0xff6a86,1);await corazon(c)}
  libre()}
 // ---------- chasquido final: cada REGLA.cada victorias, con el ser fuera de escena (el resto está en chasquido.js)
@@ -517,6 +521,9 @@ function amanece(){const u=planeta.userData.u,a=u.uA.value,c=u.uCalor.value;tint
 async function ensayo(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');di('derrota',{dura:1.4});await espera(1);SON.disuelve();await anima(1.1,u=>{DIS.value=u},u=>u);DIS.value=1;calla();callaVoz(.1);
  for(let n=1;n<=REGLA.cada;n++)await ganaFase(n);
  await chasquido();fases();amanece();await anima(1,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1}
+// ?mazo en la dirección muestra los dos barajados cortos al empezar: entre rondas y al vencer al ser
+async function ensayoMazo(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');di('mazo');await mazoNuevo();await espera(.9);
+ di('derrota',{dura:1.4});await espera(1);SON.disuelve();await anima(1.1,u=>{DIS.value=u},u=>u);DIS.value=1;calla();callaVoz(.1);await mazoNuevo();await anima(1,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1}
 // ?derrota en la dirección muestra el final de la partida al empezar; "Otra vez" sigue con una partida normal
 async function ensayoFin(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');J.almas=0;pinta();await fin()}
 // se acabaron las almas: el guantelete se parte y cae (derrota.js), y luego sale el resultado. Cuando ya se soltó, un toque lo adelanta
@@ -557,16 +564,21 @@ const mesaB=()=>ENC.ancho?{y:752,w:112,paso:36}:{y:795,w:128,paso:29};
 const enMesa=(j,dx=0,dy=0,rz=0)=>{const m=mesaB();return{p:px(378+dx,m.y+dy-j*1.3,-1+j*.014),q:Q(-.35,0,rz),s:m.w*kz(-1)}};
 const enMazo=j=>{const f=j/(NB-1)*5;return{p:mazoBase().add(V3(0,f*.03,f*.02)),q:Q(TILT,0,.16),s:MAZO.s}};
 const enFila=(l,a,d,cada,o,ruido)=>Promise.all(l.map((c,i)=>espera(i*cada*prisa).then(()=>{ruido?.();return va(c,a(i),d*prisa,o)})));
-async function baraja3D(){
- baraja();prisa=1;di('baraja',{dura:1.4});
+// las cartas del mazo pasan al centro de la mesa
+async function alCentro(){
  for(let j=0;j<NB;j++){const c=nuevaCarta('dorso');pon(c,enMazo(j));baza.push(c)}pila.forEach(m=>m.visible=false);
- SON.carta();ser.m.gx=20;ser.m.gy=-20;await enFila(baza,j=>enMesa(j),.36,.008,{arco:.8});
- for(let v=0;v<(calma?1:2);v++){
-  // dos montones que se entreveran carta por carta
+ SON.carta();ser.m.gx=20;ser.m.gy=-20;await enFila(baza,j=>enMesa(j),.36,.008,{arco:.8})}
+// dos montones que se entreveran carta por carta
+async function entrevera(v){
   const h=NB/2;SON.vira();ser.m.gx=v?-14:22;ser.m.gy=v?24:-24;
   await Promise.all(baza.map((c,j)=>va(c,j<h?enMesa(j,-105,0,.17):enMesa(j-h,105,0,-.17),.22*prisa,{arco:.2})));
   baza=baza.map((_,j)=>baza[(j>>1)+(j%2?h:0)]);
   await enFila(baza,j=>enMesa(j),.17,.032,{arco:.35},SON.tic);SON.toque()}
+async function alMazo(){SON.carta();await enFila(baza,enMazo,.34,.01,{arco:.7});pila.forEach(m=>m.visible=true);baza.forEach(quita);baza=[]}
+// barajado corto, sin corte: al vencer al ser y entre rondas. Un toque lo acelera
+async function mazoNuevo(){baraja();prisa=.72;await alCentro();await entrevera(0);ser.m.gx=ser.m.gy=0;await alMazo()}
+async function baraja3D(){
+ baraja();prisa=1;di('baraja',{dura:1.4});await alCentro();for(let v=0;v<(calma?1:2);v++)await entrevera(v);
  if(!calma){ // remolino: las cartas orbitan como una galaxia y vuelven al montón
   SON.remolino();ser.m.gx=0;ser.m.gy=-40;ser.m.nod=-.35;
   await anima(1.15*prisa,u=>{const r=Math.sin(Math.PI*u);baza.forEach((c,j)=>{const a=j/NB*Math.PI*2+u*Math.PI*3,e=enMesa(j,Math.cos(a)*235*r,Math.sin(a)*82*r,u*Math.PI*2);e.p.z+=Math.sin(a)*.5*r;e.s*=1-.22*r;pon(c,e);halo2(c,COL[j%7],r*.55);if(Math.random()<.05)chispas(e.p,COL[j%7],1,.6)})});
@@ -596,8 +608,7 @@ async function parte(){
  di('cortado',{dura:1.1});
  // lo de abajo pasa encima
  baza=[...arriba,...abajo];await Promise.all([...arriba.map((o,j)=>va(o,enMesa(j),.3)),...abajo.map((o,j)=>va(o,enMesa(arriba.length+j),.42,{arco:1.1}))]);
- SON.toque();await espera(.12);SON.carta();await enFila(baza,enMazo,.34,.01,{arco:.7});
- pila.forEach(m=>m.visible=true);baza.forEach(quita);baza=[]}
+ SON.toque();await espera(.12);await alMazo()}
 {const M=$('marco'),X=e=>{const b=M.getBoundingClientRect();return{x:ENC.x+(e.clientX-b.left)/b.width*ENC.w,y:ENC.y+(e.clientY-b.top)/b.height*ENC.h}};let baja=null;
  const zona=e=>{const p=X(e);return!e.target.closest('button')&&p.y>620&&p};
  M.addEventListener('pointerdown',e=>{if(tocaEn&&!e.target.closest('#son'))return tocaEn();baja=null;if(!fase&&baza.length)prisa=.4;const p=zona(e);if(p){baja=corte;if(corte)apunta(p.x)}});
@@ -655,7 +666,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  {const t=haceRanura(true);for(let i=0;i<2;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=-7;S0.add(m);ranurasR.push(m)}}
  for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m);pila.push(m)}
  recoloca();for(let n=1;n<=13;n++)R.initTexture(cara(n));for(const k of['mas','vida','doble','eclipse','calavera','tributo'])R.initTexture(cara(k));
- poner(0);baraja();await carga.cierra();J.listo=true;const ver=new URLSearchParams(location.search);if(ver.has('derrota'))return ensayoFin();if(ver.has('chasquido'))await ensayo();else if(!primera())di('inicio',{dura:2.6});prepara()
+ poner(0);baraja();await carga.cierra();J.listo=true;const ver=new URLSearchParams(location.search);if(ver.has('derrota'))return ensayoFin();if(ver.has('chasquido'))await ensayo();else if(ver.has('mazo'))await ensayoMazo();else if(!primera())di('inicio',{dura:2.6});prepara()
 }catch(e){console.error(e);carga.falla('No se pudo cargar el juego. Recarga la página.')}})();
 if(import.meta.env.DEV)window.__juego={pose,poner,planeta:()=>planeta,sube,fin,ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta,get corte(){return corte},get baza(){return baza}};
 requestAnimationFrame(bucle);
