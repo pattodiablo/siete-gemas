@@ -7,6 +7,7 @@ import './estilo.css';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {SON,cargaFx,conecta} from './efectos.js';
+import {REGLA,TEXTOS,creaPlaneta,creaMomento,sitio,tinte} from './chasquido.js';
 // archivos de public/, con ruta relativa para que funcione en itch.io o en cualquier subcarpeta
 const A=import.meta.env.BASE_URL;
 const $=i=>document.getElementById(i),calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -187,13 +188,15 @@ const talla=()=>{const m=$('marco'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)r
  R.setPixelRatio(Math.min(devicePixelRatio,2,Math.max(1,Math.sqrt(4.5e6/(W*H)))));R.setSize(W,H,false);
  m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado();if(mesaL&&ENC.ancho!==anchoPuesto)recoloca()};
 // ---------- escenario: cielo, islas, rocas y mesa se colocan según la ventana; ninguno se deforma
-let fondoL,mesaL,anchoPuesto=null,movido=false;const flotan=[];   // flotan: islas y rocas, con su propio vaivén
+let fondoL,mesaL,planeta,anchoPuesto=null,movido=false;const flotan=[];   // flotan: islas y rocas, con su propio vaivén
 // las capas del escenario se crean centradas en el origen: x, y es su centro en píxeles de la ilustración; k, su tamaño
 function coloca(m,x,y,k,g=0){const c=px(x,y,m.userData.z);m.scale.set(k,k,1);m.rotation.z=g;m.position.set(c.x,c.y,0)}
 function decorado(){if(!fondoL)return;const E=ENC,A=E.ancho,izq=E.x,der=E.x+E.w;
  // cielo: cubre a lo ancho y desde arriba hasta detrás de la mesa; más abajo sigue en espejo
  const k=Math.max((E.w+130)/1344,(1000-E.y+60)/756);coloca(fondoL,378-(A?0:20)*k,E.y-60+756*k,k);
  const q=A?1.35:.95;coloca(mesaL,378,664+267*q,q);
+ // planeta: asoma detrás de la capucha, con el anillo a los lados
+ Object.assign(planeta.userData.base,A?{x:560,y:E.y+250,k:.92}:{x:440,y:250,k:.8});
  // islas: llenan el hueco que deja el ser a cada lado
  const libre=160-izq,g=Math.min(620,Math.max(250,libre*.74)),h=A?E.y+.36*E.h:330;
  const pon=(i,x,y,w)=>Object.assign(flotan[i].userData,{x,y,k:w/flotan[i].userData.w});
@@ -202,7 +205,8 @@ function decorado(){if(!fondoL)return;const E=ENC,A=E.ancho,izq=E.x,der=E.x+E.w;
  (A?[[-1,.05,.6,88],[1,.8,.47,76],[-1,.74,.6,50],[1,.9,.1,54],[-1,.08,.09,74],[1,.06,.66,96]]
    :[[-1,.72,.16,74],[1,.4,.36,66],[-1,.22,.38,46],[1,.8,.14,44],[-1,.3,.93,96],[1,.34,.95,86]])
   .forEach(([l,d,a,w],i)=>pon(i+2,l<0?izq+libre*d:der-libre*d,E.y+a*(A||i>3?E.h:672-E.y),w))}
-function flota(t){const v=calma?0:1;for(const m of flotan){const u=m.userData;coloca(m,u.x+Math.sin(t*u.v*.6+u.f*2)*u.a*.4*v,u.y+Math.sin(t*u.v+u.f)*u.a*v,u.k,Math.sin(t*u.v*.7+u.f)*u.g*v)}}
+function flota(t){const v=calma?0:1;for(const m of flotan){const u=m.userData;coloca(m,u.x+Math.sin(t*u.v*.6+u.f*2)*u.a*.4*v,u.y+Math.sin(t*u.v+u.f)*u.a*v,u.k,Math.sin(t*u.v*.7+u.f)*u.g*v)}
+ if(planeta){const s=sitio(planeta,ENC,t,calma);coloca(planeta,s.x,s.y,s.k,s.g)}}
 const obsM=new ResizeObserver(talla);obsM.observe($('marco'));
 talla();
 let ant=0;function bucle(ms){if(!(import.meta.env.DEV&&window.__parar)){requestAnimationFrame(bucle);const dt=Math.min(.05,(ms-ant)/1000);ant=ms;if(listo)paso(dt)}}
@@ -338,7 +342,7 @@ $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.ga
 
 // ---------- habla: globo, boca y sílabas al mismo tiempo
 let habla=null;const globo=$('globo'),pg_=globo.firstElementChild;
-const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
+const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
 function di(k,{dura=1.7}={}){const op=FR[k].filter(t=>FR[k].length<2||t!==dicho[k]),txt=dicho[k]=azar(op);const oye=suena(VOZ[k]);
  habla={txt,oye,i:0,t:0,dura:dura+txt.length*.028,fin:0};pg_.textContent=txt;globo.classList.add('si')}
 const calla=()=>{habla=null;ser.bocaM=0;globo.classList.remove('si')};
@@ -361,12 +365,14 @@ const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema
  doble:['¿Todo por dos? ¡Qué descaro!','¡El doble! Eso me va a doler.'],eclipse:['¡Eclipse! Atacas con lo que llevas.','Se apagó tu cielo. Hasta aquí llegaste.'],calavera:['¡La Calavera! Perdiste de una sola.','¡JA! Mi carta favorita. Ronda perdida.'],
  tributo:['¿Para mí? Qué amable. ¡Más vida!','Tu tributo me fortalece, mortal.','¡Salud! Sabe a tu mala suerte.'],
  siete:['¡¿LAS SIETE?! ¡IMPOSIBLE!'],ocio:['¿Te dormiste, mortal?','Tengo toda la eternidad. ¿Tú?','La carta no muerde. Yo sí.'],
+ casi:['¿Ese planeta? Es mío. Ni lo mires.','Una derrota más y… nada. Olvida el planeta.'],
  cura:['Me curo. Trampas de la casa.','Un sorbito de galaxia… mejor.','¿Creíste que eso bastaba?'],
  sube:['Bien… ahora voy en serio.','Eso era el calentamiento.','¡Basta! ¡Segundo cráneo!']};
 
 // ---------- reglas
-const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],corazones:[],ocupado:true,mejor:1,quieto:0,listo:false};
-try{J.mejor=+localStorage.getItem('sg-mejor')||1}catch{}
+const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],corazones:[],ocupado:true,mejor:1,quieto:0,listo:false,venc:0,planetas:0};   // venc: victorias desde el último chasquido, aunque sean de partidas distintas
+try{J.mejor=+localStorage.getItem('sg-mejor')||1;J.venc=+localStorage.getItem('sg-venc')||0;J.planetas=+localStorage.getItem('sg-planetas')||0}catch{}
+const guardaPlaneta=()=>{try{localStorage.setItem('sg-venc',J.venc);localStorage.setItem('sg-planetas',J.planetas)}catch{}};
 function baraja(){const m=[];for(let n=1;n<=13;n++)for(let i=0;i<4;i++)m.push(n);for(let i=0;i<4;i++)m.push('mas');for(let i=0;i<3;i++)m.push('vida');for(let i=0;i<3;i++)m.push('doble','eclipse','tributo');m.push('calavera');for(let i=m.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[m[i],m[k]]=[m[k],m[i]]}J.mazo=m}
 const nums=()=>J.mano.map(c=>c.userData.tipo),suma=()=>nums().reduce((a,b)=>a+b,0)+J.extra.length*3,por2=()=>2**J.dobles.length,total=()=>suma()*Math.max(1,J.mano.length)*por2();
 const riesgo=()=>{const h=new Set(nums());return J.mazo.filter(c=>c==='calavera'||h.has(c)).length/Math.max(1,J.mazo.length)};
@@ -468,10 +474,22 @@ async function sube(){di('derrota',{dura:3});ser.m.nod=.9;ser.m.lean=-.05;ser.go
  await espera(1.15);DISC.value.set(0x7fe9ff);SON.disuelve();
  let cae=0;await anima(1.25,u=>{DIS.value=u;if(u>cae){cae+=.07;chispas(px(230+Math.random()*300,120+u*520,-2),COL[5],4,1.5)}if(u>.62&&habla)calla();if(u>.7)callaVoz(.3)},u=>u);
  DIS.value=1;calla();callaVoz(.1);ser.boca=0;await espera(.35);
- J.nivel++;J.vidaMax=120+60*(J.nivel-1);J.vida=J.vidaMax;J.almas=Math.min(3,J.almas+1);if(J.nivel>J.mejor){J.mejor=J.nivel;try{localStorage.setItem('sg-mejor',J.mejor)}catch{}}
+ J.venc++;guardaPlaneta();let regalo=false;if(J.venc>=REGLA.cada){regalo=await chasquido();J.venc=0;if(regalo)J.planetas++;guardaPlaneta()}
+ J.nivel++;J.vidaMax=120+60*(J.nivel-1);J.vida=J.vidaMax;J.almas=regalo?3:Math.min(3,J.almas+1);if(J.nivel>J.mejor){J.mejor=J.nivel;try{localStorage.setItem('sg-mejor',J.mejor)}catch{}}
  baraja();const c=new T.Color(TINTE[(J.nivel-1)%TINTE.length]);[...capas,garraD].forEach(m=>m.material.color.copy(c));ser.m.nod=0;ser.m.lean=0;ser.lean=0;ser.nod=0;pinta();
- cifra('Nivel '+J.nivel);SON.siete();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di('sube');await espera(.6);libre()}
-function fin(){calla();callaVoz(.4);SON.pierde();const f=$('fin');f.querySelector('h1').textContent='El mazo gana';f.querySelector('p').textContent=`Llegaste al nivel ${J.nivel}. Tu mejor marca es el nivel ${Math.max(J.mejor,J.nivel)}.`;f.classList.add('si')}
+ cifra('Nivel '+J.nivel);if(regalo){const c=nuevaCarta('vida');J.corazones.push(c);pon(c,MAZO);SON.vida();ordena()}else SON.siete();amanece();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di(J.venc===REGLA.cada-1?'casi':'sube');await espera(.6);libre()}
+// ---------- chasquido final: cada REGLA.cada victorias, con el ser fuera de escena (el resto está en chasquido.js)
+let temblor=0,momento=null,tocaEn=null;const cuadros=new Set;
+const orden=t=>{const o=$('orden');if(t)o.textContent=t;o.classList.toggle('si',!!t)};
+const calor=()=>.8*Math.min(1,J.venc/(REGLA.cada-1))**1.5;    // las grietas del planeta anuncian cuánto falta
+async function chasquido(){const M=$('marco');M.classList.add('previo','climax');for(const o of ojos)o.s.visible=false;
+ const gano=await momento();for(const o of ojos)o.s.visible=true;M.classList.remove('previo','climax');return gano}
+// el planeta (o uno nuevo, si el anterior estalló) aparece en su sitio con las grietas al día
+function amanece(){const u=planeta.userData.u,a=u.uA.value,c=u.uCalor.value;tinte(planeta,J.planetas);anima(1.6,v=>{u.uA.value=a+(1-a)*v;u.uCalor.value=c+(calor()-c)*v})}
+// ?chasquido en la dirección lo muestra al empezar, sin premio y sin gastar victorias
+async function ensayo(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');di('derrota',{dura:1.4});await espera(1);SON.disuelve();await anima(1.1,u=>{DIS.value=u},u=>u);DIS.value=1;calla();callaVoz(.1);
+ await chasquido();amanece();await anima(1,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1}
+function fin(){calla();callaVoz(.4);SON.pierde();const f=$('fin');f.querySelector('h1').textContent='El mazo gana';f.querySelector('p').textContent=`Llegaste al nivel ${J.nivel}. Tu mejor marca es el nivel ${Math.max(J.mejor,J.nivel)}. ${TEXTOS.falta(REGLA.cada-J.venc)}`;f.classList.add('si')}
 function nueva(){Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3});[...capas,garraD].forEach(m=>m.material.color.set(0xffffff));baraja();$('fin').classList.remove('si');pinta();di('otra');prepara()}
 
 // ---------- antes de jugar: explicación (solo la primera vez), barajado y corte del mazo
@@ -548,10 +566,10 @@ async function parte(){
  pila.forEach(m=>m.visible=true);baza.forEach(quita);baza=[]}
 {const M=$('marco'),X=e=>{const b=M.getBoundingClientRect();return{x:ENC.x+(e.clientX-b.left)/b.width*ENC.w,y:ENC.y+(e.clientY-b.top)/b.height*ENC.h}};let baja=null;
  const zona=e=>{const p=X(e);return!e.target.closest('button')&&p.y>620&&p};
- M.addEventListener('pointerdown',e=>{baja=null;if(!fase&&baza.length)prisa=.4;const p=zona(e);if(p){baja=corte;if(corte)apunta(p.x)}});
+ M.addEventListener('pointerdown',e=>{if(tocaEn&&!e.target.closest('#son'))return tocaEn();baja=null;if(!fase&&baza.length)prisa=.4;const p=zona(e);if(p){baja=corte;if(corte)apunta(p.x)}});
  M.addEventListener('pointermove',e=>{const p=corte&&zona(e);if(p)apunta(p.x)});
  M.addEventListener('pointerup',e=>{if(corte&&baja===corte&&zona(e))fase?.();baja=null})}
-$('sigue').onclick=()=>fase?.();
+$('sigue').onclick=e=>fase?.(e);
 $('pedir').onclick=pedir;$('guardar').onclick=guardar;$('otra').onclick=nueva;
 addEventListener('keydown',e=>{
  if(corte&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();corte.suyo=true;ponCorte(corte.c+(e.code==='ArrowLeft'?-1:1));return}
@@ -567,20 +585,23 @@ let mirX=0,mirY=0,cx=0,cy=0;addEventListener('pointermove',e=>{mirX=e.clientX/in
 function juegoPaso(dt){
  const t=reloj;esperas=esperas.filter(e=>(e.t-=dt)>0||(e.r(),false));
  tw=tw.filter(a=>{a.t+=dt;const u=Math.min(1,a.t/a.d);a.f(a.e(u));if(u>=1){a.r();return false}return true});
- if(corte)cortePaso(dt);hablaPaso(dt);flota(t);if(J.listo){mueveSer(dt,t);if(!J.ocupado){J.quieto+=dt;if(J.quieto>9){J.quieto=-6;di('ocio');ser.tam=.5}}}
+ if(corte)cortePaso(dt);hablaPaso(dt);for(const f of cuadros)if(!f(dt))cuadros.delete(f);flota(t);if(J.listo){mueveSer(dt,t);if(!J.ocupado){J.quieto+=dt;if(J.quieto>9){J.quieto=-6;di('ocio');ser.tam=.5}}}
  for(const o of vivas){const b=o.userData.b.material;b.color.copy(o.userData.bc);b.opacity+=((o.userData.bm*(.8+.2*Math.sin(t*7)))-b.opacity)*Math.min(1,dt*10)}
  const m=calma?0:1;cx+=((mirX*.9+Math.sin(t*.31)*.22)*m-cx)*Math.min(1,dt*2.5);cy+=((-mirY*.5+Math.sin(t*.23)*.12)*m-cy)*Math.min(1,dt*2.5);
- cam.position.set(cx,cy,D);cam.lookAt(0,0,0);R.clear();R.render(S0,cam);R.clearDepth()}
+ temblor*=Math.exp(-dt*2.6);const tb=calma?0:temblor*.12;cam.position.set(cx+Math.sin(t*61)*tb,cy+Math.sin(t*73)*tb,D);cam.lookAt(0,0,0);R.clear();R.render(S0,cam);R.clearDepth()}
 
 // ---------- arranque
 const ranura=(()=>{const c=document.createElement('canvas');c.width=200;c.height=280;const g=c.getContext('2d');g.strokeStyle='#1b1016';g.lineWidth=9;g.beginPath();g.roundRect(10,10,180,260,18);g.stroke();g.strokeStyle='#e9b75a';g.lineWidth=3.5;g.globalAlpha=.75;g.stroke();g.globalAlpha=.2;g.fillStyle='#120a14';g.fill();g.globalAlpha=.55;g.lineWidth=4;g.beginPath();g.moveTo(100,104);g.lineTo(124,140);g.lineTo(100,176);g.lineTo(76,140);g.closePath();g.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
 const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:true}));
 (async()=>{let pintadas=0;try{
  const letra=Promise.race([document.fonts.load('700 100px "Grenze Gotisch"','0123456789+'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
- const[f,s,b,p,me,ga,ii,id,ro]=await Promise.all(['fondo.webp','ser.webp','boca.webp','parpados.webp','mesa.webp','garra.webp','isla-izq.webp','isla-der.webp','rocas.webp'].map(async u=>{const t=await tex(u);carga.va('arte',++pintadas/9);return t}));await Promise.all([letra,manoLista]);
+ const[f,s,b,p,me,ga,ii,id,ro,pl]=await Promise.all(['fondo.webp','ser.webp','boca.webp','parpados.webp','mesa.webp','garra.webp','isla-izq.webp','isla-der.webp','rocas.webp','planeta.webp'].map(async u=>{const t=await tex(u);carga.va('arte',++pintadas/10);return t}));await Promise.all([letra,manoLista]);
  const suelta=(t,w,h,z,orden)=>capa(t,378-w/2,672-h/2,w,h,z,orden);
  // el cielo mide el doble de alto: la mitad de abajo repite la de arriba en espejo y queda casi toda tras la mesa
  f.wrapT=T.MirroredRepeatWrapping;fondoL=suelta(f,1344,1512,-7,-20);{const u=fondoL.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)*2-1)}
+ planeta=creaPlaneta(pl,kz,-6.8);S0.add(planeta);tinte(planeta,J.planetas);planeta.userData.u.uCalor.value=calor();
+ momento=creaMomento({S0,planeta,kz,px,anima,espera,halo,radial,SON,COL,brillo,chispas,pos,poner,flash,cifra,boton,orden,calma,pose:(...a)=>{inicio();pose(...a)},sitio:()=>sitio(planeta,ENC,reloj,calma),
+  tiembla:v=>temblor=Math.max(temblor,v),estallido:v=>est=v,toca:f=>tocaEn=f,cadaCuadro:f=>cuadros.add(f)});
  mesaL=suelta(me,1238,535,-2,-10);
  // lo que flota: v velocidad, a píxeles que sube y baja, g giro, f desfase; el tinte lo aleja
  const flotante=(t,w,h,z,orden,tinte,u)=>{const m=suelta(t,w,h,z,orden);m.material.color.set(tinte);Object.assign(m.userData,{w,...u});flotan.push(m);return m};
@@ -595,7 +616,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  FILA.forEach((_,i)=>{const a=lugar(i),m=new T.Mesh(GC,new T.MeshBasicMaterial({map:ranura,transparent:true,depthTest:false,depthWrite:false}));pon(m,a);m.renderOrder=-7;S0.add(m);ranuras.push(m)});
  for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m);pila.push(m)}
  recoloca();for(let n=1;n<=13;n++)R.initTexture(cara(n));for(const k of['mas','vida','doble','eclipse','calavera','tributo'])R.initTexture(cara(k));
- poner(0);baraja();await carga.cierra();J.listo=true;if(!primera())di('inicio',{dura:2.6});prepara()
+ poner(0);baraja();await carga.cierra();J.listo=true;if(new URLSearchParams(location.search).has('chasquido'))await ensayo();else if(!primera())di('inicio',{dura:2.6});prepara()
 }catch(e){console.error(e);carga.falla('No se pudo cargar el juego. Recarga la página.')}})();
-if(import.meta.env.DEV)window.__juego={ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta,get corte(){return corte},get baza(){return baza}};
+if(import.meta.env.DEV)window.__juego={pose,poner,planeta:()=>planeta,sube,ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta,get corte(){return corte},get baza(){return baza}};
 requestAnimationFrame(bucle);

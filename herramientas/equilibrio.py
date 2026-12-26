@@ -16,12 +16,13 @@ def baraja(ecl, x2, cal, tri):
     return d
 
 
-def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True):
+def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premio=0):
     lv, al, t, porcal, perd = 1, 3, 0, 0, 0
+    venc, regalo = random.randrange(5), 0  # las victorias para el chasquido final se acumulan entre partidas
     M = hp = H0
     d = baraja(ecl, x2, cal, tri)
     while al and lv < 30 and t < 3000:
-        h, ex, v, dob = [], 0, 0, 0
+        h, ex, v, dob = [], 0, regalo, 0; regalo = 0
         while True:
             if len(d) < 8:
                 d = baraja(ecl, x2, cal, tri)
@@ -53,7 +54,9 @@ def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True):
         hp -= poder
         t += 4
         if hp <= 0:
-            lv += 1; M = hp = H0 + HS * (lv - 1); al = min(3, al + 1); d = baraja(ecl, x2, cal, tri)
+            lv += 1; M = hp = H0 + HS * (lv - 1); al = min(3, al + 1); d = baraja(ecl, x2, cal, tri); venc += 1
+            if venc % 5 == 0 and random.random() < premio:
+                al, regalo = 3, 1  # destruyó el planeta: almas llenas y un corazón
         elif poder:
             hp = min(M, hp + HEAL * M)
     return lv, t, porcal, perd
@@ -75,7 +78,7 @@ if __name__ == '__main__':
     base = dict(ecl=3, x2=3)
     casos = [dict(base, tri=0)]
     casos += [dict(base, tri=t, sube=v) for t, v in ((2, .15), (3, .1), (3, .15), (3, .2), (4, .15))]
-    casos += [dict(base, x2=4), dict(base, ecl=2), dict(base, salva=False), dict(base, acumula=False)]
+    casos += [dict(base, x2=4), dict(base, ecl=2), dict(base, salva=False), dict(base, acumula=False), dict(base, premio=.8)]
     with ProcessPoolExecutor(4) as grupo:  # varios casos a la vez, sin ocupar toda la computadora
         for linea in grupo.map(caso, casos):
             print(linea)

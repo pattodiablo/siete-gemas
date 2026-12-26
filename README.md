@@ -26,6 +26,16 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 - Tributo: el ser gana un 15 % de su vida máxima, aunque la tenga llena. No ocupa lugar ni enciende gema, y la ronda sigue.
 - El corazón te salva de una carta repetida o de la Calavera.
 - Siete gemas: golpe doble.
+- Chasquido final: cada 5 victorias el jugador puede destruir el planeta del fondo.
+
+## Chasquido final
+
+Las victorias se acumulan entre partidas (`sg-venc` en `localStorage`) y las grietas del planeta se encienden a medida que se acerca el momento.
+Al vencer al ser por quinta vez, el planeta viene al centro y un aro se cierra sobre él. Hay que chasquear cuando el aro toca el borde, con tres intentos.
+Si lo destruye, el jugador recupera todas las almas, empieza la ronda con un corazón y aparece un planeta de otro color. Si no, vuelve a intentarlo cinco victorias después.
+
+Para verlo sin ganar, abre el juego con `?chasquido` al final de la dirección, por ejemplo http://localhost:5173/?chasquido. No da premio ni gasta victorias.
+En `src/chasquido.js`, `TEXTOS`, `GESTO` y `REGLA` cambian las palabras, la pose de la mano y la dificultad sin tocar lo demás.
 
 ## El mazo
 
@@ -48,6 +58,7 @@ El arte sale de los originales con `python3 herramientas/cargador.py`, que escri
 | Ruta | Contenido |
 | --- | --- |
 | `src/juego.js` | Todo el juego: mano, ser, cartas, voces y reglas |
+| `src/chasquido.js` | El planeta del fondo y el chasquido final |
 | `src/efectos.js` | Carga y reproduce los efectos de sonido |
 | `src/estilo.css` | Botones, barra, globo de texto y pantalla final |
 | `public/` | Capas pintadas, modelo de la mano, voces (`voz/`) y efectos (`fx/`) |
@@ -65,7 +76,7 @@ El arte sale de los originales con `python3 herramientas/cargador.py`, que escri
 
 ## Escenario
 
-El cielo, las dos islas, las seis rocas y la mesa son imágenes sueltas de `herramientas/originales/`.
+El cielo, el planeta, las dos islas, las seis rocas y la mesa son imágenes sueltas de `herramientas/originales/`.
 `python3 herramientas/escenario.py` les limpia la transparencia, las recorta y las escribe en `public/`. El ser sale de `herramientas/capas.py`.
 
 ## Efectos de sonido

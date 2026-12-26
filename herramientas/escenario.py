@@ -1,6 +1,6 @@
-# Fondo, islas, rocas y mesa, a partir de las imágenes sueltas de originales/. Necesita Pillow, numpy y scipy.
+# Fondo, islas, rocas, mesa y planeta, a partir de las imágenes sueltas de originales/. Necesita Pillow, numpy y scipy.
 #   python3 herramientas/escenario.py
-# Escribe public/fondo.webp, isla-izq.webp, isla-der.webp, rocas.webp y mesa.webp, e imprime sus medidas,
+# Escribe public/fondo.webp, isla-izq.webp, isla-der.webp, rocas.webp, mesa.webp y planeta.webp, e imprime sus medidas,
 # que son las que usa el escenario en src/juego.js.
 import os,sys,site
 sys.path.append(site.getusersitepackages())
@@ -36,3 +36,7 @@ for i,(y,x) in enumerate(cajas):
     r=im.crop((x.start,y.start,x.stop,y.stop));e=(L-8)/max(r.size);r=r.resize((round(r.width*e),round(r.height*e)),Image.LANCZOS)
     hoja.paste(r,(i%3*L+(L-r.width)//2,i//3*L+(L-r.height)//2))
 guarda(hoja,'rocas.webp',80)
+
+# el planeta conserva su resplandor transparente: solo se recorta arriba y abajo, con la esfera al centro (radio 308 de 1024 de ancho)
+Image.open('originales/planeta.png').convert('RGBA').crop((0,131,1024,891)).resize((860,638),Image.LANCZOS).save('../public/planeta.webp',quality=70,method=6,alpha_quality=70)
+print('planeta.webp',os.path.getsize('../public/planeta.webp')//1024,'KB')

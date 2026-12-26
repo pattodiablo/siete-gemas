@@ -110,6 +110,14 @@ const HAZ={
  disuelve:[1,()=>{const p=pista(2.8);aire(p,0,1.7,[[0,3400],[1.7,420]],[[0,0],[.25,1],[1,.7],[1.7,0]],{v:.4,q:.6,grano:70});aire(p,0,1.6,[[0,500],[1.6,160]],[[0,0],[.4,1],[1.6,0]],{v:.35,q:.8});for(let i=0;i<34;i++){const u=i/34;modos(p,.05+u*1.35,G3*8*semi(-ESC[i%7]-u*22),[[1,1,1],[2.76,.3,.5]],{v:.07*(1-u*.4),dur:.13,a:.004,lugar:ruido()*.9})}coro(p,.1,1.7,196,[[0,0],[.4,1],[1.7,0]],{v:.1,vocal:U_,desliza:.5});return acaba(sala(p,{mezcla:.4,cola:1.6}),.36,{filo:8500})}],
  // las cartas giran en el aire: aleteo que se acelera durante 1,1 s
  remolino:[1,()=>{const p=pista(1.7),d=1.1;let t=0;while(t<d){const u=t/d;aire(p,t,.05,[[0,1300+1500*u],[.05,900+900*u]],[[0,0],[.008,1],[.05,0]],{v:.22+.45*u,q:.7,ancho:.8});t+=1/(9+30*u)}aire(p,0,d+.05,[[0,240],[d,2100]],[[0,0],[d,1],[d+.05,0]],{v:.38,q:.9});coro(p,0,d+.08,98,[[0,0],[d,1],[d+.08,0]],{v:.18,vocal:U_,desliza:2});return acaba(sala(p,{mezcla:.24,cola:.8}),.36,{filo:8500})}],
+ // chasquido de los dedos del guantelete: roce, golpe seco de metal y un eco enorme
+ chasquido:[1,()=>{const p=pista(2.8),t=.05;aire(p,0,t,[[0,1500],[t,4200]],[[0,0],[t*.8,1],[t,0]],{v:.3,grano:500});aire(p,t,.05,[[0,3000],[.05,1500]],[[0,0],[.0008,1],[.009,.35],[.05,0]],{v:1.1,q:.8});modos(p,t,620,MADERA,{v:.55,dur:.5,a:.0005});modos(p,t,1870,[[1,1,1],[1.51,.6,.7],[2.63,.4,.5]],{v:.16,dur:.16,a:.0006});golpe(p,t,170,60,.09,{v:.55});
+  modos(p,t,G3*4,VIDRIO,{v:.1,dur:.7,a:.01});return acaba(sala(p,{mezcla:.5,cola:2.2,brillo:.5}),.72,{alto:50,filo:10000})}],
+ // el planeta: 0,95 s de crujidos que crecen y el estallido, con escombros que se alejan
+ estalla:[1,()=>{const p=pista(5.2),t=.95;aire(p,0,t,[[0,90],[t,520]],[[0,0],[t,1]],{v:.6,q:1.1,grano:60});for(let i=0;i<30;i++){const u=(i/30)**.55;modos(p,u*t,entre(180,900),MADERA,{v:.1+.3*u,dur:.8,lugar:ruido()*.7})}coro(p,0,t+.05,98,[[0,0],[t,1],[t+.05,0]],{v:.3,desliza:2.4});
+  golpe(p,t,210,34,.75,{v:1.1,sat:3.4,cae:.09});golpe(p,t+.12,120,30,.9,{v:.6,sat:3,cae:.12});aire(p,t,2.4,[[0,5200],[.12,1500],[2.4,90]],[[0,0],[.002,1],[.15,.6],[.8,.28],[2.4,0]],{v:1.1,tipo:'l',q:.7});aire(p,t,.07,2600,[[0,0],[.001,1],[.07,0]],{v:.7,q:.6});
+  astillas(p,t+.03,2.6,90,240,2400,{v:.24,dur:.03,M:MADERA.map(([r,a,d])=>[r,a,d*13]),pot:1.7});astillas(p,t+.05,2.2,50,1900,6500,{v:.09,dur:.07,pot:1.8});[0,7,12,16].forEach(n=>coro(p,t+.25,2.6,G3*semi(n),[[0,0],[.7,1],[1.4,.7],[2.6,0]],{v:.11,voces:4}));
+  return acaba(sala(p,{mezcla:.42,cola:2.6,brillo:.4}),.86,{alto:32,filo:8500})}],
 };
 
 const pide=process.argv.slice(2);let total=0;

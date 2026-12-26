@@ -15,6 +15,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #globo{position:absolute;left:calc(28*var(--u));right:calc(28*var(--u));top:calc((500 - var(--vy))*var(--u));display:grid;place-items:center;pointer-events:none}
 #globo p{margin:0;max-width:94%;padding:calc(13*var(--u)) calc(28*var(--u)) calc(16*var(--u));font:600 max(19px,calc(44*var(--u)))/1.05 'Grenze Gotisch',serif;text-align:center;color:#fff4d8;background:#130c1ce8;border-radius:calc(22*var(--u)) calc(30*var(--u)) calc(20*var(--u)) calc(28*var(--u));box-shadow:0 0 0 calc(3*var(--u)) #8b6a3c;opacity:0;transform:translateY(calc(12*var(--u))) scale(.96);transition:.2s;text-wrap:balance}
 #globo.si p{opacity:1;transform:none}
+/* chasquido final: indicación arriba, título más chico para que quepa */
+#orden{position:absolute;left:0;right:0;margin:auto;width:fit-content;max-width:92%;top:calc(max(84*var(--u),18*var(--u) + 40px) + var(--sa));padding:calc(8*var(--u)) calc(26*var(--u)) calc(10*var(--u));font:700 max(17px,calc(36*var(--u)))/1.15 'Alegreya Sans',sans-serif;text-align:center;text-wrap:balance;color:#fff4d8;background:#130c1cd9;border-radius:calc(24*var(--u));opacity:0;transition:opacity .25s;pointer-events:none}
+#orden.si{opacity:1}
+.climax #cifra{font-size:max(34px,calc(96*var(--u)));animation-duration:1.9s}
 #cifra{position:absolute;left:0;right:0;top:calc((270 - var(--vy))*var(--u));text-align:center;font:700 max(44px,calc(130*var(--u)))/1 'Grenze Gotisch',serif;color:#fff0b8;text-shadow:0 0 calc(30*var(--u)) #ff9a30,0 calc(5*var(--u)) 0 #4a1a10;opacity:0;pointer-events:none}
 #cifra.cura{color:#c9ffd0;text-shadow:0 0 calc(30*var(--u)) #2fe06a,0 calc(5*var(--u)) 0 #0c3a20}
 #cifra.si{animation:sube 1.2s ease-out}@keyframes sube{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.15)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(calc(-70*var(--u)))}}
