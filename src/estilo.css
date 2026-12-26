@@ -21,6 +21,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .b{position:absolute;bottom:calc(34*var(--u) + var(--sb));width:calc(222*var(--u));min-height:max(54px,calc(136*var(--u)));border:0;border-radius:calc(24*var(--u)) calc(34*var(--u)) calc(26*var(--u)) calc(32*var(--u));font:800 max(17px,calc(40*var(--u)))/1.05 'Alegreya Sans',sans-serif;cursor:pointer;padding:4px;transition:transform .12s,opacity .25s,filter .25s;box-shadow:inset 0 calc(4*var(--u)) 0 #ffffff50,inset 0 calc(-9*var(--u)) 0 #0005,0 calc(6*var(--u)) calc(18*var(--u)) #000a}
 .b small{display:block;white-space:nowrap;font-size:max(13px,calc(26*var(--u)));font-weight:700;margin-top:2px}
 .b small:empty{display:none}
+.gema{height:.95em;vertical-align:-.13em;margin-left:.12em}
+/* el multiplicador que sale de cada gema encendida y cae en la cuenta del botón */
+#porgema{position:absolute;z-index:2;display:grid;justify-items:center;width:max-content;translate:-50% -50%;opacity:0;pointer-events:none;color:#fff;font:700 max(40px,calc(104*var(--u)))/.9 'Grenze Gotisch',serif;text-shadow:0 0 calc(26*var(--u)) var(--c),0 0 calc(8*var(--u)) #0b0812,0 calc(4*var(--u)) 0 #0b0812}
+#porgema span{font:800 max(16px,calc(36*var(--u)))/1.1 'Alegreya Sans',sans-serif}
+#porgema.si{animation:porgema 1.3s both}
+@keyframes porgema{0%{opacity:0;transform:scale(.3)}14%{opacity:1;transform:translateY(calc(-30*var(--u))) scale(1.15)}22%,62%{opacity:1;transform:translateY(calc(-30*var(--u)))}92%{opacity:.9;transform:translate(var(--dx),var(--dy)) scale(.35)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+#poder.sumando{animation:sumando 1.65s}
+@keyframes sumando{0%,72%,100%{transform:none}82%{transform:scale(1.22);color:#fff3a8}}
+@keyframes quieta{0%,99%{opacity:1}100%{opacity:0}}
 .b:active{transform:translateY(calc(5*var(--u))) scale(.98)}.b:disabled{opacity:.45;filter:saturate(.4);cursor:default}.b:focus-visible,#son:focus-visible,#otra:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #guardar{left:max(calc(16*var(--u) + var(--si)),calc(50% - 440*var(--u)));background:var(--piedra);color:var(--ink);box-shadow:inset 0 0 0 calc(4*var(--u)) #8b6a3c,inset 0 calc(-12*var(--u)) 0 #0005,0 calc(6*var(--u)) calc(18*var(--u)) #000a}#pedir,#sigue{right:max(calc(16*var(--u) + var(--sd)),calc(50% - 440*var(--u)));background:var(--oro);color:#2a1a10}
 /* antes de jugar (explicación, barajado y corte) solo se ve el botón dorado */
@@ -33,4 +42,4 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ancho .b{width:max(118px,calc(290*var(--u)))}
 .ancho #guardar{left:max(calc(28*var(--u) + var(--si)),calc(50% - 620*var(--u)))}
 .ancho #pedir,.ancho #sigue{right:max(calc(28*var(--u) + var(--sd)),calc(50% - 620*var(--u)))}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}#cifra.si{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}#cifra.si{animation:none;opacity:1}#porgema.si{animation:quieta 1.3s both!important}}

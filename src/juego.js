@@ -330,7 +330,7 @@ $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.ga
 
 // ---------- habla: globo, boca y sílabas al mismo tiempo
 let habla=null;const globo=$('globo'),pg_=globo.firstElementChild;
-const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',siete:'panico',ense1:'mofa',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
+const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
 function di(k,{dura=1.7}={}){const op=FR[k].filter(t=>FR[k].length<2||t!==dicho[k]),txt=dicho[k]=azar(op);const oye=suena(VOZ[k]);
  habla={txt,oye,i:0,t:0,dura:dura+txt.length*.028,fin:0};pg_.textContent=txt;globo.classList.add('si')}
 const calla=()=>{habla=null;ser.bocaM=0;globo.classList.remove('si')};
@@ -340,7 +340,7 @@ function hablaPaso(dt){
  if(!habla)return;const h=habla;h.fin+=dt;
  if(!h.oye){h.t-=dt;if(h.i<h.txt.length&&h.t<=0){const c=h.txt[h.i++].toLowerCase().normalize('NFD')[0];ser.bocaM='ao'.includes(c)?.95:'eiu'.includes(c)?.5:0;h.t=.05}else if(h.i>=h.txt.length)ser.bocaM=0}
  if(h.fin>h.dura)calla()}
-const FR={ense1:['Cada número distinto enciende una gema.'],ense2:['Pero si un número se repite… ¡pierdes la ronda!'],
+const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema multiplica tu golpe.'],ense2:['Pero si un número se repite… ¡pierdes la ronda!'],
  baraja:['Barajo yo. No parpadees.','Que las estrellas se revuelvan…','Mezclo tu suerte, mortal.'],corta:['Ahora tú: toca donde quieras partir el mazo.'],
  cortado:['¿Justo ahí? Qué mal lugar.','Tú lo partiste. Luego no llores.','Mmm… interesante corte.'],otra:['¿Otra vez tú? Me encanta.'],derrota:['¡Nooo… mi capucha…!'],inicio:['Siete gemas. Un mazo. ¿Te atreves, mortal?'],
  poco:['Una carta… qué valiente.','Vas bien. Sospechosamente bien.','Mmm… sigue, sigue.','Eso lo saca hasta mi abuela.'],
@@ -363,11 +363,18 @@ const nums=()=>J.mano.map(c=>c.userData.tipo),suma=()=>nums().reduce((a,b)=>a+b,
 const riesgo=()=>{const h=new Set(nums());return J.mazo.filter(c=>c==='calavera'||h.has(c)).length/Math.max(1,J.mazo.length)};
 const SVGA='<svg viewBox="0 0 34 40"><path d="M17 2C9 9 4 16 4 24a13 13 0 0 0 26 0C30 16 25 9 17 2z" fill="#49d9e8" stroke="#0b0812" stroke-width="3"/><path d="M17 14c-4 4-6 8-6 12a6 6 0 0 0 12 0c0-4-2-8-6-12z" fill="#e8fdff"/></svg>';
 $('almas').innerHTML=SVGA.repeat(3);
+const gemasTxt=n=>n===1?'1 gema':n+' gemas',GEMA=i=>`<svg class="gema" viewBox="0 0 24 32"><path d="M12 2l9 9v11l-9 8-9-8V11z" fill="#${COL[i].getHexString()}" stroke="#0b0812" stroke-width="2.5"/><path d="M12 6l-5 6v8l5-4z" fill="#fff" opacity=".6"/></svg>`;
 function pinta(){[...$('almas').children].forEach((s,i)=>s.classList.toggle('no',i>=J.almas));$('almas').setAttribute('aria-label',`Te quedan ${J.almas} almas`);
  const v=Math.max(0,J.vida)/J.vidaMax;$('barra').style.transform=$('golpe').style.transform=`scaleX(${v})`;$('cuanto').textContent=`Nivel ${J.nivel} · ${Math.max(0,J.vida)}`;
- const r=riesgo(),n=J.mano.length;$('poder').textContent=n>1?`${suma()} × ${n}${J.dobles.length?' × '+por2():''} = ${total()}`:`${total()} de poder`;$('riesgo').textContent=J.corazones.length?'te protege el ♥':'';
+ const r=riesgo(),n=J.mano.length,x=por2()*(J.siete?2:1),d=total()*(J.siete?2:1);$('poder').innerHTML=(n?`${suma()} × ${n}${GEMA(n-1)}${x>1?' × '+x:''}<br>= `:'')+`${d} de daño`;
+ $('guardar').setAttribute('aria-label',`Atacar: ${n?`${suma()} por ${gemasTxt(n)}${x>1?` por ${x}`:''}, `:''}${d} de daño`);$('riesgo').textContent=J.corazones.length?'te protege el ♥':'';
  $('pedir').disabled=J.ocupado;$('guardar').disabled=J.ocupado||!total();
  J.r=r;ser.ojoM=.1+Math.min(.5,n?r*1.3:0)}
+// al encenderse la gema k, su multiplicador sale de ella y vuela hasta la cuenta del botón Atacar
+function multiplica(k){
+ const e=$('porgema'),m=$('marco').getBoundingClientRect(),b=$('poder').getBoundingClientRect(),p=pos(k).project(cam),x=(p.x+1)/2*m.width,y=(1-p.y)/2*m.height;
+ e.innerHTML=`<b>×${k+1}</b><span>${gemasTxt(k+1)}</span>`;e.style.cssText=`left:${x}px;top:${y}px;--c:#${COL[k].getHexString()};--dx:${b.width?b.left+b.width/2-m.left-x:0}px;--dy:${b.width?b.top+b.height/2-m.top-y:0}px`;
+ for(const[o,c]of[[e,'si'],[$('poder'),'sumando']]){o.classList.remove(c);void o.offsetWidth;o.classList.add(c)}}
 const cifra=(t,v)=>{const c=$('cifra');c.textContent=t;c.classList.toggle('cura',!!v);c.classList.remove('si');void c.offsetWidth;c.classList.add('si')};
 const halo2=(o,c,m)=>{o.userData.bc.set(c);o.userData.bm=m};
 const libre=()=>{J.ocupado=false;if(movido)recoloca();J.quieto=0;pinta()};
@@ -392,7 +399,7 @@ async function pedir(){
  if(tipo==='mas'){J.extra.push(c);SON.mas();await ordena();di('mas')}
  else if(tipo==='doble'){J.dobles.push(c);SON.doble();cifra('×2');await ordena();di('doble')}
  else if(tipo==='vida'){J.corazones.push(c);SON.vida();await ordena();di('vida')}
- else{const k=J.mano.length;J.mano.push(c);const v=va(c,lugar(k),.4,{arco:.6});if(k<6){ACC.gana();await espera(.2);SON.gema(k)}await v;if(k===6){halo2(c,0xffc45a,.3);return siete()}
+ else{const k=J.mano.length;J.mano.push(c);const v=va(c,lugar(k),.4,{arco:.6});if(k<6){ACC.gana();await espera(.2);SON.gema(k)}pinta();multiplica(k);await v;if(k===6){halo2(c,0xffc45a,.3);return siete()}
   if(k===0||Math.random()<.62)di(k<2?'poco':k<4?'medio':'mucho')}
  halo2(c,0xffc45a,0);libre()}
 
@@ -421,7 +428,7 @@ async function pierde(c,rep){
 async function descarga(mult){
  const n=J.mano.length,poder=total()*mult,or=[];for(let i=0;i<n;i++)or.push([pos(i),COL[i]]);if(!or.length)or.push([punta(),COL[2]]);
  SON.carga();if(mult===1){ACC.guardar();await espera(.62)}else{ACC.guardar();await espera(.62)}
- const todas=[...J.mano,...aparte()];J.mano=[];J.extra=[];J.dobles=[];J.corazones=[];
+ const todas=[...J.mano,...aparte()];J.siete=false;J.mano=[];J.extra=[];J.dobles=[];J.corazones=[];
  todas.forEach(o=>{const s=o.scale.x,p=o.position.clone();halo2(o,0x9ff0ff,1);anima(.4,u=>{o.scale.setScalar(s*(1-u)+.001);o.position.set(p.x,p.y+u*.6,p.z)}).then(()=>quita(o))});
  const cabeza=px(378,330,-2.5);
  await Promise.all(or.map(([p,c],i)=>{const s=sprite(halo,{...ADD,color:c,depthTest:false}),lado=(i%2?1:-1)*(1+Math.random()*1.6);s.scale.setScalar(1.1);return espera(i*.05).then(()=>anima(.42,u=>{s.position.lerpVectors(p,cabeza,u);s.position.x+=Math.sin(Math.PI*u)*lado;if(Math.random()<.7)chispas(s.position,c,1,.5)},u=>u*u)).then(()=>{S.remove(s);ser.golpe=Math.min(1.3,ser.golpe+.35);chispas(cabeza,c,8,3)})}));
@@ -432,7 +439,7 @@ async function descarga(mult){
  libre()}
 // botón Atacar
 async function guardar(){if(J.ocupado||!total())return;J.ocupado=true;audio();calla();pinta();await descarga(1)}
-async function siete(){SON.siete();ACC.siete();J.mano.forEach((o,i)=>halo2(o,COL[i],1));ser.golpe=.5;di('siete',{dura:.8});cifra('×2');await espera(2);await descarga(2)}
+async function siete(){J.siete=true;pinta();SON.siete();ACC.siete();J.mano.forEach((o,i)=>halo2(o,COL[i],1));ser.golpe=.5;di('siete',{dura:.8});cifra('¡7 gemas! ×2');await espera(2);await descarga(2)}
 const TINTE=[0xffffff,0xffc9b0,0xb9e4ff,0xe2b8ff,0xffb0b8,0xc8ffd0];
 const callaVoz=(t=.25)=>{if(!voz)return;const x=voz;try{x.g.gain.setTargetAtTime(0,AC.currentTime,t/3);x.o.stop(AC.currentTime+t*2)}catch{}voz=null;ser.bocaM=0};
 async function sube(){di('derrota',{dura:3});ser.m.nod=.9;ser.m.lean=-.05;ser.golpe=.4;
@@ -464,7 +471,7 @@ async function explica(){
  const saca=async(n,a=FRENTE)=>{const c=nuevaCarta(n);muestra.push(c);pon(c,MAZO);SON.carta();await va(c,a,.42,{arco:1.2,e:sale});await voltea(c,a);return c};
  const demo=async()=>{
   di('ense1',{dura:99});await pausa(.5);
-  for(const[k,n]of[4,9].entries()){if(fuera)return;const c=await saca(n);halo2(c,0xffc45a,1);if(fuera)return;ACC.gana();SON.gema(k);await va(c,lugar(k),.4,{arco:.6});halo2(c,0xffc45a,0);await pausa(.55)}
+  for(const[k,n]of[4,9].entries()){if(fuera)return;const c=await saca(n);halo2(c,0xffc45a,1);if(fuera)return;ACC.gana();SON.gema(k);multiplica(k);if(k)di('enseX',{dura:99});await va(c,lugar(k),.4,{arco:.6});halo2(c,0xffc45a,0);await pausa(k?1.6:.8)}
   if(fuera)return;const c=await saca(4,{...FRENTE,p:px(555,800,.6),s:165*kz(.6)}); // más abajo, para que el globo no la tape
   if(fuera)return;
   halo2(c,0xff2030,1);halo2(muestra[0],0xff2030,1);SON.pierde();ACC.repetida();di('ense2',{dura:99});ser.m.nod=-.6;await pausa(1.4);ser.m.nod=0;if(!fuera)$('sigue').textContent='Entendido'};
