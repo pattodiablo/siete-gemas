@@ -15,8 +15,17 @@ Necesitas Node 20.19 o más nuevo.
 
 - Pedir: cada número nuevo enciende una gema. Si se repite, pierdes la ronda y un alma.
 - Guardar: el golpe es la suma de tus cartas × tus gemas. Si el ser sobrevive, se cura un 25 %.
-- +3 suma al golpe. El corazón te salva de una carta repetida.
+- +3 suma al golpe antes de multiplicar.
+- ×2 duplica el golpe completo. Varios se acumulan: dos hacen ×4.
+- Freeze: te obliga a guardar con el golpe que lleves. Si aún no llevas nada, la ronda termina sin golpe y sin perder un alma.
+- Calavera: hay una sola en el mazo. Pierdes la ronda y un alma al instante, aunque sea la primera carta.
+- El corazón te salva de una carta repetida o de la Calavera.
 - Siete gemas: golpe doble.
+
+## El mazo
+
+66 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 3 corazones, 3 Freeze y 1 Calavera.
+Si cambias `baraja()`, prueba antes las cantidades con `python3 herramientas/equilibrio.py`.
 
 ## Antes de cada partida
 
