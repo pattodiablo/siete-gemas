@@ -60,7 +60,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .b:active{transform:translateY(calc(5*var(--u))) scale(.98)}.b:disabled{opacity:.45;filter:saturate(.4);cursor:default}.b:focus-visible,#son:focus-visible,#otra:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #guardar{left:max(calc(16*var(--u) + var(--si)),calc(50% - 440*var(--u)));background:var(--piedra);color:var(--ink);box-shadow:inset 0 0 0 calc(4*var(--u)) #8b6a3c,inset 0 calc(-12*var(--u)) 0 #0005,0 calc(6*var(--u)) calc(18*var(--u)) #000a}#pedir,#sigue{right:max(calc(16*var(--u) + var(--sd)),calc(50% - 440*var(--u)));background:var(--oro);color:#2a1a10}
 /* antes de jugar (explicación, barajado y corte) solo se ve el botón dorado */
-#sigue[hidden],.previo #guardar,.previo #pedir{display:none}
+#sigue[hidden],#luego[hidden],.previo #guardar,.previo #pedir,.eligiendo #guardar,.eligiendo #pedir{display:none}
+/* corazón: guardarlo (izquierda) o usarlo (el botón dorado) */
+#luego{left:max(calc(16*var(--u) + var(--si)),calc(50% - 440*var(--u)));background:linear-gradient(#c93a5a,#8d1739);color:#fff0e6}
+/* corazones guardados: el dibujo está en la mesa; esto es la zona que se toca */
+#reserva button{position:absolute;translate:-50% -50%;width:calc(98*var(--u));height:max(44px,calc(86*var(--u)));padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:end center}
+#reserva button[hidden],.previo #reserva,.eligiendo #reserva{display:none}
+#reserva span{padding:0 calc(12*var(--u)) calc(2*var(--u));font:800 max(13px,calc(25*var(--u)))/1.2 'Alegreya Sans',sans-serif;color:#2a1a10;background:var(--oro);border-radius:99px;box-shadow:0 1px 4px #000a;transition:opacity .2s}
+#reserva button:disabled{cursor:default}#reserva button:disabled span{opacity:0}
+#reserva button:focus-visible{outline:3px solid #fff;border-radius:8px}
 #fin{position:absolute;inset:0;display:none;place-content:center;justify-items:center;text-align:center;gap:calc(20*var(--u));background:#0c0714d9;padding:20px}#fin.si{display:grid;animation:velo .4s both}#fin.si>*{animation:llega .4s both}#fin.si>p{animation-delay:.08s}#fin.si>button{animation-delay:.14s}
 @keyframes velo{from{opacity:0}}@keyframes llega{from{opacity:0;transform:translateY(calc(-40*var(--u)))}}
 #fin h1{margin:0;font:700 max(38px,calc(104*var(--u)))/1 'Grenze Gotisch',serif;color:var(--oro)}#fin p{margin:0;font-size:max(17px,calc(36*var(--u)));max-width:24ch}
@@ -68,6 +76,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* horizontal: el globo sale a la izquierda de la cabeza; los botones quedan a los lados de la mano */
 .ancho #globo{left:calc(24*var(--u) + var(--si));right:calc(50% + 180*var(--u));top:calc((250 - var(--vy))*var(--u));justify-items:end}
 .ancho .b{width:max(118px,calc(290*var(--u)))}
-.ancho #guardar{left:max(calc(28*var(--u) + var(--si)),calc(50% - 620*var(--u)))}
+.ancho #guardar,.ancho #luego{left:max(calc(28*var(--u) + var(--si)),calc(50% - 620*var(--u)))}
 .ancho #pedir,.ancho #sigue{right:max(calc(28*var(--u) + var(--sd)),calc(50% - 620*var(--u)))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}#cifra.si{animation:none;opacity:1}#porgema.si{animation:quieta 1.3s both!important}}

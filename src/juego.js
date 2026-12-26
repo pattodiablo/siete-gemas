@@ -187,7 +187,7 @@ function paso(dt){reloj+=dt;const t=reloj;
 const talla=()=>{const m=$('marco'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;encuadra(W,H);
  // tope de píxeles: a pantalla completa en un monitor grande no hace falta dibujar a doble resolución
  R.setPixelRatio(Math.min(devicePixelRatio,2,Math.max(1,Math.sqrt(4.5e6/(W*H)))));R.setSize(W,H,false);
- m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado();if(mesaL&&ENC.ancho!==anchoPuesto)recoloca()};
+ m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado();if(mesaL){if(ENC.ancho!==anchoPuesto)recoloca();botonesR()}};
 // ---------- escenario: cielo, islas, rocas y mesa se colocan según la ventana; ninguno se deforma
 let fondoL,mesaL,planeta,anchoPuesto=null,movido=false;const flotan=[];   // flotan: islas y rocas, con su propio vaivén
 // las capas del escenario se crean centradas en el origen: x, y es su centro en píxeles de la ilustración; k, su tamaño
@@ -310,12 +310,16 @@ const lugarEx=i=>({p:px((ENC.ancho?790:662)+(i%2)*10,770+i*Math.min(56,(ENC.anch
 // cartas sin número: van en una columna a la derecha
 const aparte=()=>[...J.corazones,...J.dobles,...J.extra];
 const ordena=()=>Promise.all(aparte().map((o,i)=>va(o,lugarEx(i),.32,{arco:.25})));
+// corazones guardados: dos lugares fijos (bajo el mazo, o entre Atacar y la mano en horizontal), con un botón invisible encima de cada uno
+const lugarR=i=>{const[x,y]=xyR(i);return{p:px(x,y,-1.08),q:Q(TILT,0,.05-i*.1),s:86*kz(-1.08)}},xyR=i=>ENC.ancho?[163+i*98,900]:[92+i*8,884+i*88];
+const botonesR=()=>[...$('reserva').children].forEach((b,i)=>{const[x,y]=xyR(i);b.style.left=`calc(${x-ENC.x}*var(--u))`;b.style.top=`calc(${y-ENC.y}*var(--u))`});
 const mazoBase=()=>px(ENC.ancho?-40:96,ENC.ancho?790:784,-1.1),MAZO={p:mazoBase(),q:Q(TILT,Math.PI,.16),s:98*kz(-1.1)};
 // al pasar de vertical a horizontal cambian de sitio las ranuras, el mazo y las cartas ya jugadas
-const ranuras=[],pila=[],muestra=[];
+const ranuras=[],ranurasR=[],pila=[],muestra=[];
 function recoloca(){anchoPuesto=ENC.ancho;movido=J.ocupado;const b=mazoBase();MAZO.p.copy(b).add(V3(0,.17,.14));
  ranuras.forEach((m,i)=>pon(m,lugar(i)));pila.forEach((m,i)=>m.position.copy(b).add(V3(0,i*.03,i*.02)));
- J.mano.forEach((o,i)=>pon(o,lugar(i)));aparte().forEach((o,i)=>pon(o,lugarEx(i)));muestra.forEach((o,i)=>pon(o,lugar(i)))}
+ J.mano.forEach((o,i)=>pon(o,lugar(i)));aparte().forEach((o,i)=>pon(o,lugarEx(i)));muestra.forEach((o,i)=>pon(o,lugar(i)));
+ ranurasR.forEach((m,i)=>pon(m,lugarR(i)));J.reserva.forEach((o,i)=>o&&pon(o,lugarR(i)));botonesR()}
 const FRENTE={p:px(378,622,1.4),q:Q(-.06,Math.PI,.05),s:182*kz(1.4)};
 
 // ---------- animador: todo avanza con el reloj del juego
@@ -343,7 +347,7 @@ $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.ga
 
 // ---------- habla: globo, boca y sílabas al mismo tiempo
 let habla=null;const globo=$('globo'),pg_=globo.firstElementChild;
-const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
+const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',guardado:'duda',usado:'mofa',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
 function di(k,{dura=1.7}={}){const op=FR[k].filter(t=>FR[k].length<2||t!==dicho[k]),txt=dicho[k]=azar(op);const oye=suena(VOZ[k]);
  habla={txt,oye,i:0,t:0,dura:dura+txt.length*.028,fin:0};pg_.textContent=txt;globo.classList.add('si')}
 const calla=()=>{habla=null;ser.bocaM=0;globo.classList.remove('si')};
@@ -362,7 +366,7 @@ const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema
  pierde:['¡JA JA JA! ¡Repetida!','¡Ay, qué pena! …No.','Tu alma huele a principiante.','¡Eso fue hermoso! Para mí.'],
  dano:['¡Auch! ¡Mi cráneo bueno!','¡Eso dolió, insecto!','¡Llevo mil años con esta capucha!','Cosquillas… ¡AUCH!'],
  poquito:['¿Eso es todo? ¡Cobarde!','Me picó un mosquito.'],
- vida:['¿Un corazón? Qué cursi.','Bah. Una vida extra. Tramposo.'],salva:['¡NO! ¡Ese corazón te salvó!','¡Trampa! ¡Trampa cósmica!'],mas:['Un regalito. No te acostumbres.','Más tres. Qué generoso soy.'],
+ vida:['¿Un corazón? Qué cursi.','Bah. Una vida extra. Tramposo.'],guardado:['¿Te lo guardas? Qué avaro.','Escóndelo bien, mortal.'],usado:['¿Ya lo necesitas? Tiemblas.','Gástalo, gástalo…'],salva:['¡NO! ¡Ese corazón te salvó!','¡Trampa! ¡Trampa cósmica!'],mas:['Un regalito. No te acostumbres.','Más tres. Qué generoso soy.'],
  doble:['¿Todo por dos? ¡Qué descaro!','¡El doble! Eso me va a doler.'],eclipse:['¡Eclipse! Atacas con lo que llevas.','Se apagó tu cielo. Hasta aquí llegaste.'],calavera:['¡La Calavera! Perdiste de una sola.','¡JA! Mi carta favorita. Ronda perdida.'],
  tributo:['¿Para mí? Qué amable. ¡Más vida!','Tu tributo me fortalece, mortal.','¡Salud! Sabe a tu mala suerte.'],
  siete:['¡¿LAS SIETE?! ¡IMPOSIBLE!'],ocio:['¿Te dormiste, mortal?','Tengo toda la eternidad. ¿Tú?','La carta no muerde. Yo sí.'],
@@ -371,7 +375,7 @@ const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema
  sube:['Bien… ahora voy en serio.','Eso era el calentamiento.','¡Basta! ¡Segundo cráneo!']};
 
 // ---------- reglas
-const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],corazones:[],ocupado:true,mejor:1,quieto:0,listo:false,venc:0,planetas:0};   // venc: victorias desde el último chasquido, aunque sean de partidas distintas
+const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],corazones:[],reserva:[null,null],ocupado:true,mejor:1,quieto:0,listo:false,venc:0,planetas:0};   // venc: victorias desde el último chasquido, aunque sean de partidas distintas
 try{J.mejor=+localStorage.getItem('sg-mejor')||1;J.venc=+localStorage.getItem('sg-venc')||0;J.planetas=+localStorage.getItem('sg-planetas')||0}catch{}
 const guardaPlaneta=()=>{try{localStorage.setItem('sg-venc',J.venc);localStorage.setItem('sg-planetas',J.planetas)}catch{}};
 function baraja(){const m=[];for(let n=1;n<=13;n++)for(let i=0;i<4;i++)m.push(n);for(let i=0;i<4;i++)m.push('mas');for(let i=0;i<3;i++)m.push('vida');for(let i=0;i<3;i++)m.push('doble','eclipse','tributo');m.push('calavera');for(let i=m.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[m[i],m[k]]=[m[k],m[i]]}J.mazo=m}
@@ -391,6 +395,7 @@ function pinta(){fases();[...$('almas').children].forEach((s,i)=>s.classList.tog
  // el botón es un medidor: se llena según la vida que le queda al ser; lleno quiere decir que el golpe lo derrota
  $('poder').textContent=d;[...$('gemas').children].forEach((g,i)=>g.classList.toggle('si',i<n));G.style.setProperty('--carga',Math.min(1,d/Math.max(1,J.vida)));G.classList.toggle('con',d>0);G.classList.toggle('lleno',lleno);
  G.setAttribute('aria-label',`Atacar: ${n?`${suma()} por ${gemasTxt(n)}${x>1?` por ${x}`:''}, `:''}${d} de daño${lleno?', lo derrotas':''}`);$('riesgo').textContent=J.corazones.length?'te protege el ♥':'';
+ [...$('reserva').children].forEach((b,i)=>{b.hidden=!J.reserva[i];b.disabled=J.ocupado});
  $('pedir').disabled=J.ocupado;G.disabled=J.ocupado||!total();
  J.r=r;ser.ojoM=.1+Math.min(.5,n?r*1.3:0)}
 // al encenderse la gema k, su multiplicador sale de ella y vuela hasta su lugar en el botón Atacar
@@ -422,10 +427,21 @@ async function pedir(){
  await espera(.26);
  if(tipo==='mas'){J.extra.push(c);SON.mas();await ordena();di('mas')}
  else if(tipo==='doble'){J.dobles.push(c);SON.doble();cifra('×2');await ordena();di('doble')}
- else if(tipo==='vida'){J.corazones.push(c);SON.vida();await ordena();di('vida')}
+ else if(tipo==='vida')await corazon(c);
  else{const k=J.mano.length;J.mano.push(c);const v=va(c,lugar(k),.4,{arco:.6});if(k<6){ACC.gana();await espera(.2);SON.gema(k)}pinta();multiplica(k);await v;if(k===6){halo2(c,0xffc45a,.3);return siete()}
   if(k===0||Math.random()<.62)di(k<2?'poco':k<4?'medio':'mucho')}
- halo2(c,0xffc45a,0);libre()}
+ if(tipo!=='vida')halo2(c,0xffc45a,0);libre()}
+
+// Corazón: el jugador elige si lo usa en esta ronda o lo guarda. El guardado no se pierde al atacar ni al caer,
+// pero solo protege después de tocarlo. Con los dos lugares llenos va directo a la mesa
+async function corazon(c){
+ SON.vida();di('vida');const i=J.reserva.indexOf(null);
+ if(i>=0&&await elige()){J.reserva[i]=c;SON.carta();di('guardado');await va(c,lugarR(i),.42,{arco:.5});halo2(c,0xff6a86,.35);return}
+ J.corazones.push(c);SON.carta();await ordena();halo2(c,0xffc45a,0)}
+const elige=()=>new Promise(r=>{const M=$('marco'),fin=v=>()=>{audio();boton();luego=null;$('luego').hidden=true;M.classList.remove('eligiendo');SON.toque();r(v)};
+ M.classList.add('eligiendo');boton('Usar',fin(false));$('sigue').innerHTML='Usar<small>en esta ronda</small>';luego=fin(true);$('luego').hidden=false});
+async function usaGuardado(i){const c=J.reserva[i];if(J.ocupado||!c)return;J.ocupado=true;audio();calla();J.reserva[i]=null;J.corazones.push(c);pinta();
+ SON.vida();chispas(c.position.clone(),COL[0],14,2);di('usado',{dura:.9});await ordena();halo2(c,0xffc45a,0);libre()}
 
 // Tributo: el ser se bebe la carta y gana vida, incluso por encima de su máximo. No ocupa lugar y la ronda sigue
 const TRIBUTO=.15;
@@ -482,7 +498,9 @@ async function sube(){di('derrota',{dura:3});ser.m.nod=.9;ser.m.lean=-.05;ser.go
  J.venc++;guardaPlaneta();await ganaFase(Math.min(J.venc,REGLA.cada));let regalo=false;if(J.venc>=REGLA.cada){regalo=await chasquido();J.venc=0;if(regalo)J.planetas++;guardaPlaneta()}
  J.nivel++;J.vidaMax=120+60*(J.nivel-1);J.vida=J.vidaMax;J.almas=regalo?3:Math.min(3,J.almas+1);if(J.nivel>J.mejor){J.mejor=J.nivel;try{localStorage.setItem('sg-mejor',J.mejor)}catch{}}
  baraja();const c=new T.Color(TINTE[(J.nivel-1)%TINTE.length]);[...capas,garraD].forEach(m=>m.material.color.copy(c));ser.m.nod=0;ser.m.lean=0;ser.lean=0;ser.nod=0;pinta();
- cifra('Nivel '+J.nivel);if(regalo){const c=nuevaCarta('vida');J.corazones.push(c);pon(c,MAZO);SON.vida();ordena()}else SON.siete();amanece();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di(J.venc===REGLA.cada-1?'casi':'sube');await espera(.6);libre()}
+ cifra('Nivel '+J.nivel);SON.siete();amanece();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di(J.venc===REGLA.cada-1?'casi':'sube');await espera(.6);
+ if(regalo){await espera(.8);const c=nuevaCarta('vida');pon(c,MAZO);SON.carta();await va(c,FRENTE,.42,{arco:1.2,e:sale});await voltea(c);halo2(c,0xff6a86,1);await corazon(c)}
+ libre()}
 // ---------- chasquido final: cada REGLA.cada victorias, con el ser fuera de escena (el resto está en chasquido.js)
 let temblor=0,momento=null,tocaEn=null;const cuadros=new Set;
 const orden=t=>{const o=$('orden');if(t)o.textContent=t;o.classList.toggle('si',!!t)};
@@ -502,11 +520,11 @@ let derrota=null;
 async function fin(){calla();callaVoz(.4);inicio();pinta();ser.m.nod=-.5;ser.ojoM=.95;
  await new Promise(r=>derrota.rompe(()=>tocaEn=r).then(r));tocaEn=null;ser.m.nod=0;const f=$('fin');f.querySelector('h1').textContent='El mazo gana';f.querySelector('p').textContent=`Llegaste al nivel ${J.nivel}. Tu mejor marca es el nivel ${Math.max(J.mejor,J.nivel)}. ${TEXTOS.falta(REGLA.cada-J.venc)}`;f.classList.add('si')}
 function nueva(){if(!$('fin').classList.contains('si'))return;derrota.entera();inicio();act.y=-6;vel.y=0;pose({},60,13);   // la mano vuelve entera, desde abajo
- Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3});[...capas,garraD].forEach(m=>m.material.color.set(0xffffff));baraja();$('fin').classList.remove('si');pinta();di('otra');prepara()}
+ J.reserva.forEach(o=>o&&quita(o));Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3,reserva:[null,null]});[...capas,garraD].forEach(m=>m.material.color.set(0xffffff));baraja();$('fin').classList.remove('si');pinta();di('otra');prepara()}
 
 // ---------- antes de jugar: explicación (solo la primera vez), barajado y corte del mazo
 const NB=18;                                  // cartas que se ven al barajar; el mazo de verdad es J.mazo
-let baza=[],corte=null,fase=null,prisa=1;     // fase: qué hace el botón dorado en este momento
+let baza=[],corte=null,fase=null,luego=null,prisa=1;     // fase: qué hace el botón dorado en este momento; luego, el de la izquierda (guardar un corazón)
 const boton=(txt,f)=>{fase=f;const b=$('sigue');b.hidden=!f;if(f)b.textContent=txt};
 const pulsa=txt=>new Promise(r=>boton(txt,()=>{audio();boton();r()}));
 const primera=()=>{try{return!localStorage.getItem('sg-visto')}catch{return false}};
@@ -582,10 +600,15 @@ async function parte(){
  M.addEventListener('pointermove',e=>{const p=corte&&zona(e);if(p)apunta(p.x)});
  M.addEventListener('pointerup',e=>{if(corte&&baja===corte&&zona(e))fase?.();baja=null})}
 $('sigue').onclick=e=>fase?.(e);
+$('luego').onclick=()=>luego?.();[...$('reserva').children].forEach((b,i)=>b.onclick=()=>{b.blur();usaGuardado(i)});
 $('pedir').onclick=pedir;$('guardar').onclick=guardar;$('otra').onclick=nueva;
 addEventListener('keydown',e=>{
  if(corte&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();corte.suyo=true;ponCorte(corte.c+(e.code==='ArrowLeft'?-1:1));return}
- if(e.repeat)return;if(!fase&&tocaEn&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();return tocaEn()}if(fase){if((e.code==='Space'||e.code==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();fase()}return}
+ if(e.repeat)return;if(!fase&&tocaEn&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();return tocaEn()}
+ if(e.code==='Space'&&document.activeElement?.closest('#reserva,#luego'))return;
+ if(luego&&document.activeElement?.tagName!=='BUTTON'&&/^(Enter|Arrow(Left|Right))$/.test(e.code)){e.preventDefault();return e.code==='ArrowRight'?fase():luego()}
+ if(e.code==='KeyC'&&!fase)return usaGuardado(J.reserva[0]?0:1);
+ if(fase){if((e.code==='Space'||e.code==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();fase()}return}
  if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$('fin').classList.contains('si')?nueva():pedir()}if(e.code==='Enter'||e.code==='ArrowLeft'){if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();guardar()}});
 
 // dentro de un portal, la rueda y las flechas no deben mover la página que contiene el juego
@@ -603,7 +626,7 @@ function juegoPaso(dt){
  temblor*=Math.exp(-dt*2.6);const tb=calma?0:temblor*.12;cam.position.set(cx+Math.sin(t*61)*tb,cy+Math.sin(t*73)*tb,D);cam.lookAt(0,0,0);R.clear();R.render(S0,cam);R.clearDepth()}
 
 // ---------- arranque
-const ranura=(()=>{const c=document.createElement('canvas');c.width=200;c.height=280;const g=c.getContext('2d');g.strokeStyle='#1b1016';g.lineWidth=9;g.beginPath();g.roundRect(10,10,180,260,18);g.stroke();g.strokeStyle='#e9b75a';g.lineWidth=3.5;g.globalAlpha=.75;g.stroke();g.globalAlpha=.2;g.fillStyle='#120a14';g.fill();g.globalAlpha=.55;g.lineWidth=4;g.beginPath();g.moveTo(100,104);g.lineTo(124,140);g.lineTo(100,176);g.lineTo(76,140);g.closePath();g.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
+const haceRanura=corazon=>{const c=document.createElement('canvas');c.width=200;c.height=280;const g=c.getContext('2d');g.strokeStyle='#1b1016';g.lineWidth=9;g.beginPath();g.roundRect(10,10,180,260,18);g.stroke();g.strokeStyle='#e9b75a';g.lineWidth=3.5;g.globalAlpha=.75;g.stroke();g.globalAlpha=.2;g.fillStyle='#120a14';g.fill();g.globalAlpha=.55;g.lineWidth=4;g.beginPath();if(corazon){g.strokeStyle='#ff8a96';g.lineWidth=7;g.globalAlpha=.8;g.moveTo(100,182);g.bezierCurveTo(22,130,58,78,100,116);g.bezierCurveTo(142,78,178,130,100,182)}else{g.moveTo(100,104);g.lineTo(124,140);g.lineTo(100,176);g.lineTo(76,140)}g.closePath();g.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t},ranura=haceRanura();
 const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:true}));
 (async()=>{let pintadas=0;try{
  const letra=Promise.race([document.fonts.load('700 100px "Grenze Gotisch"','0123456789+'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
@@ -627,6 +650,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  for(const m of[...capas,garraD])disuelve(m.material);
  for(const o of ojos){o.s=sprite(halo,{...ADD,color:0xff7a2a,depthTest:false,opacity:0});S.remove(o.s);S0.add(o.s);o.s.renderOrder=-12}
  FILA.forEach((_,i)=>{const a=lugar(i),m=new T.Mesh(GC,new T.MeshBasicMaterial({map:ranura,transparent:true,depthTest:false,depthWrite:false}));pon(m,a);m.renderOrder=-7;S0.add(m);ranuras.push(m)});
+ {const t=haceRanura(true);for(let i=0;i<2;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=-7;S0.add(m);ranurasR.push(m)}}
  for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m);pila.push(m)}
  recoloca();for(let n=1;n<=13;n++)R.initTexture(cara(n));for(const k of['mas','vida','doble','eclipse','calavera','tributo'])R.initTexture(cara(k));
  poner(0);baraja();await carga.cierra();J.listo=true;const ver=new URLSearchParams(location.search);if(ver.has('derrota'))return ensayoFin();if(ver.has('chasquido'))await ensayo();else if(!primera())di('inicio',{dura:2.6});prepara()

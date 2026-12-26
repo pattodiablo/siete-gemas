@@ -16,10 +16,11 @@ def baraja(ecl, x2, cal, tri):
     return d
 
 
-def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premio=0):
+def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premio=0, reserva=2, usa=.2):
     lv, al, t, porcal, perd = 1, 3, 0, 0, 0
     venc, regalo = random.randrange(5), 0  # las victorias para el chasquido final se acumulan entre partidas
     M = hp = H0
+    guard = 0  # corazones guardados: se quedan entre rondas y se usan cuando el riesgo pasa de `usa`
     d = baraja(ecl, x2, cal, tri)
     while al and lv < 30 and t < 3000:
         h, ex, v, dob = [], 0, regalo, 0; regalo = 0
@@ -29,12 +30,18 @@ def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premi
             mult = 2 ** (dob if acumula else min(1, dob))
             poder = (sum(h) + ex) * max(1, len(h)) * mult
             r = sum(c in h or c == 'calavera' for c in d) / len(d)
-            if h and (poder >= hp or (not v and r > th)):
+            if h and poder >= hp:
+                break
+            if guard and not v and r > min(th, usa):
+                guard -= 1; v = 1
+            if h and not v and r > th:
                 break
             c = d.pop()
             t += 3
             if c == 'mas': ex += 3
-            elif c == 'vida': v += 1
+            elif c == 'vida':
+                if guard < reserva: guard += 1
+                else: v += 1
             elif c == 'x2': dob += 1
             elif c == 'tributo':
                 hp += round(sube * M); M = max(M, hp)  # puede pasar del máximo
@@ -79,6 +86,7 @@ if __name__ == '__main__':
     casos = [dict(base, tri=0)]
     casos += [dict(base, tri=t, sube=v) for t, v in ((2, .15), (3, .1), (3, .15), (3, .2), (4, .15))]
     casos += [dict(base, x2=4), dict(base, ecl=2), dict(base, salva=False), dict(base, acumula=False), dict(base, premio=.8)]
+    casos += [dict(base, premio=.8, reserva=n) for n in (0, 1, 2, 3, 9)]
     with ProcessPoolExecutor(4) as grupo:  # varios casos a la vez, sin ocupar toda la computadora
         for linea in grupo.map(caso, casos):
             print(linea)
