@@ -1,7 +1,7 @@
 """Simula partidas para elegir cuántas cartas hay de cada tipo. Uso: python3 herramientas/equilibrio.py
 
 Copia las reglas de src/juego.js: el mazo sigue de una ronda a otra, se rebaraja al quedar menos de 8 cartas
-o al subir de nivel, y el jugador guarda cuando el riesgo de la próxima carta pasa de su umbral.
+o al subir de nivel, y el jugador ataca cuando el riesgo de la próxima carta pasa de su umbral.
 Cada columna muestra: umbral, nivel medio alcanzado, segundos por partida y % de almas perdidas por la Calavera.
 """
 import random
@@ -35,7 +35,7 @@ def partida(th, ecl, x2, cal=1, salva=True, acumula=True):
             elif c == 'vida': v += 1
             elif c == 'x2': dob += 1
             elif c == 'eclipse':
-                break  # guarda a la fuerza con el poder que haya
+                break  # ataca a la fuerza con el poder que haya
             elif c == 'calavera' or c in h:
                 if v and (salva or c != 'calavera'):
                     v -= 1

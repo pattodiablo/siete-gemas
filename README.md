@@ -14,10 +14,10 @@ Necesitas Node 20.19 o más nuevo.
 ## Reglas
 
 - Pedir: cada número nuevo enciende una gema. Si se repite, pierdes la ronda y un alma.
-- Guardar: el golpe es la suma de tus cartas × tus gemas. Si el ser sobrevive, se cura un 25 %.
+- Atacar: el golpe es la suma de tus cartas × tus gemas. Si el ser sobrevive, se cura un 25 %.
 - +3 suma al golpe antes de multiplicar.
 - ×2 duplica el golpe completo. Varios se acumulan: dos hacen ×4.
-- Eclipse: te obliga a guardar con el golpe que lleves. Si aún no llevas nada, la ronda termina sin golpe y sin perder un alma.
+- Eclipse: te obliga a atacar con el golpe que lleves. Si aún no llevas nada, la ronda termina sin golpe y sin perder un alma.
 - Calavera: hay una sola en el mazo. Pierdes la ronda y un alma al instante, aunque sea la primera carta.
 - El corazón te salva de una carta repetida o de la Calavera.
 - Siete gemas: golpe doble.
@@ -62,7 +62,7 @@ El juego llena todo el espacio que le den y se reacomoda solo al girar el celula
 Todo usa las coordenadas de la ilustración de 756 × 1344. Al girar cambia la ventana, y `recoloca()` mueve las cartas y el mazo.
 Medidas de Poki (16:9) para probar: 640 × 360, 836 × 470 y 1031 × 580. [Requisitos](https://developers.poki.com/guide/requirements-quality).
 
-Teclado: espacio pide, Enter guarda. Al partir el mazo, las flechas mueven el corte y espacio lo confirma.
+Teclado: espacio pide, Enter ataca. Al partir el mazo, las flechas mueven el corte y espacio lo confirma.
 
 ## Créditos
 

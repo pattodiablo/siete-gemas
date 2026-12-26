@@ -342,7 +342,7 @@ const FR={ense1:['Cada número distinto enciende una gema.'],ense2:['Pero si un 
  dano:['¡Auch! ¡Mi cráneo bueno!','¡Eso dolió, insecto!','¡Llevo mil años con esta capucha!','Cosquillas… ¡AUCH!'],
  poquito:['¿Eso es todo? ¡Cobarde!','Me picó un mosquito.'],
  vida:['¿Un corazón? Qué cursi.','Bah. Una vida extra. Tramposo.'],salva:['¡NO! ¡Ese corazón te salvó!','¡Trampa! ¡Trampa cósmica!'],mas:['Un regalito. No te acostumbres.','Más tres. Qué generoso soy.'],
- doble:['¿Todo por dos? ¡Qué descaro!','¡El doble! Eso me va a doler.'],eclipse:['¡Eclipse! Te quedas con lo que llevas.','Se apagó tu cielo. Hasta aquí llegaste.'],calavera:['¡La Calavera! Perdiste de una sola.','¡JA! Mi carta favorita. Ronda perdida.'],
+ doble:['¿Todo por dos? ¡Qué descaro!','¡El doble! Eso me va a doler.'],eclipse:['¡Eclipse! Atacas con lo que llevas.','Se apagó tu cielo. Hasta aquí llegaste.'],calavera:['¡La Calavera! Perdiste de una sola.','¡JA! Mi carta favorita. Ronda perdida.'],
  siete:['¡¿LAS SIETE?! ¡IMPOSIBLE!'],ocio:['¿Te dormiste, mortal?','Tengo toda la eternidad. ¿Tú?','La carta no muerde. Yo sí.'],
  cura:['Me curo. Trampas de la casa.','Un sorbito de galaxia… mejor.','¿Creíste que eso bastaba?'],
  sube:['Bien… ahora voy en serio.','Eso era el calentamiento.','¡Basta! ¡Segundo cráneo!']};
@@ -388,7 +388,7 @@ async function pedir(){
   if(k===0||Math.random()<.62)di(k<2?'poco':k<4?'medio':'mucho')}
  halo2(c,0xffc45a,0);libre()}
 
-// Eclipse: obliga a guardar con el poder que haya. Sin poder, la ronda termina sin golpe y sin perder un alma
+// Eclipse: obliga a atacar con el poder que haya. Sin poder, la ronda termina sin golpe y sin perder un alma
 async function eclipsa(c){
  SON.eclipse();flash('#fff0d0',.4);chispas(c.position.clone(),COL[6],26,3);const hay=[...J.mano,...aparte()];hay.forEach(o=>halo2(o,0xfff0d0,1));di('eclipse',{dura:.9});
  await espera(1.35);const lista=total()?[c]:[c,...hay];if(!total()){J.dobles=[];J.corazones=[]}
@@ -422,6 +422,7 @@ async function descarga(mult){
  if(J.vida<=0)return sube();
  const cura=Math.min(J.vidaMax-J.vida,Math.round(J.vidaMax*.25));if(cura>0){J.vida+=cura;cifra('+'+cura,1);pinta();SON.vida();for(let i=0;i<4;i++)chispas(cabeza.clone().add(V3((Math.random()-.5)*2,-.6,0)),COL[2],5,1.6);di('cura',{dura:1.1});await espera(.5)}
  libre()}
+// botón Atacar
 async function guardar(){if(J.ocupado||!total())return;J.ocupado=true;audio();calla();pinta();await descarga(1)}
 async function siete(){SON.siete();ACC.siete();J.mano.forEach((o,i)=>halo2(o,COL[i],1));ser.golpe=.5;di('siete',{dura:.8});cifra('×2');await espera(2);await descarga(2)}
 const TINTE=[0xffffff,0xffc9b0,0xb9e4ff,0xe2b8ff,0xffb0b8,0xc8ffd0];
