@@ -1,7 +1,7 @@
 // El planeta del fondo y el "chasquido final" con que el jugador puede destruirlo.
 // Para cambiar el gesto o los textos sin tocar nada más: TEXTOS, GESTO y REGLA.
 import * as T from 'three';
-export const REGLA={cada:5,intentos:3,vuelta:1.7,margen:.15};   // cada cuántas victorias; segundos que tarda el aro en cerrarse; margen de acierto (parte del radio)
+export const REGLA={cada:3,intentos:3,vuelta:1.7,margen:.15};   // cada cuántas victorias; segundos que tarda el aro en cerrarse; margen de acierto (parte del radio)
 export const TEXTOS={titulo:'¡Chasquido final!',boton:'¡Chasquear!',orden:'Toca cuando el aro llegue al borde del planeta',pronto:'¡Muy pronto!',tarde:'¡Muy tarde!',
  quedan:n=>n===1?'Queda un intento':`Quedan ${n} intentos`,logrado:'¡Planeta destruido!',resiste:'El planeta resistió',premio:'Almas llenas y un corazón de regalo',vuelve:n=>`Tendrás otra oportunidad en ${n} victorias`,
  fases:(n,t)=>`Victorias para destruir el planeta: ${n} de ${t}`,

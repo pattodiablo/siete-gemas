@@ -21,9 +21,9 @@ def alcanza(d, v):
     return len(d) >= 7 + aparte + v + d.count('vida')  # siete números o seis y la que pierde, más las que salva un corazón
 
 
-def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premio=0, reserva=2, alma=True, vidas=2, confia=True, entre=True):
+def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premio=0, reserva=2, alma=True, vidas=2, confia=True, entre=True, cada=3):
     lv, al, t, porcal, perd = 1, 3, 0, 0, 0
-    venc = random.randrange(5)  # las victorias para el chasquido final se acumulan entre partidas
+    venc = random.randrange(cada)  # las victorias para el chasquido final se acumulan entre partidas
     M = hp = H0
     v = 0  # corazones: se guardan solos, hasta `reserva`, y se gastan cuando hacen falta
     d = baraja(ecl, x2, cal, tri, vidas)
@@ -67,7 +67,7 @@ def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premi
         t += 4
         if hp <= 0:
             lv += 1; M = hp = H0 + HS * (lv - 1); al = min(3, al + 1); d = baraja(ecl, x2, cal, tri, vidas); venc += 1
-            if venc % 5 == 0 and random.random() < premio:
+            if venc % cada == 0 and random.random() < premio:
                 al, v = 3, min(reserva, v + 1)  # destruyó el planeta: almas llenas y un corazón
         elif poder:
             hp = min(M, hp + HEAL * M)
@@ -88,7 +88,7 @@ def caso(k):
 
 if __name__ == '__main__':
     base = dict(ecl=3, x2=3, premio=.8)
-    casos = [base] + [dict(base, **k) for k in (dict(tri=0), dict(tri=4), dict(x2=4), dict(ecl=2), dict(vidas=3),
+    casos = [base] + [dict(base, **k) for k in (dict(cada=5), dict(tri=0), dict(tri=4), dict(x2=4), dict(ecl=2), dict(vidas=3),
                                                 dict(reserva=1), dict(alma=False), dict(confia=False), dict(entre=False))]
     with ProcessPoolExecutor(4) as grupo:  # varios casos a la vez, sin ocupar toda la computadora
         for linea in grupo.map(caso, casos):

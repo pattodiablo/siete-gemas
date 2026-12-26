@@ -12,7 +12,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #vida b{position:absolute;inset:0;display:grid;place-items:center;font-size:max(12px,calc(25*var(--u)));text-shadow:0 1px 3px #000}
 #almas{display:flex;gap:calc(7*var(--u))}#almas svg{width:calc(34*var(--u));height:calc(40*var(--u));transition:.4s}#almas svg.no{opacity:.22;filter:grayscale(1);transform:scale(.8)}
 #son{width:max(44px,calc(64*var(--u)));height:max(44px,calc(64*var(--u)));margin:calc(-8*var(--u));padding:0;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}#son svg{width:55%;height:55%}#son.no path+path{display:none}
-/* camino al chasquido final: cinco círculos y el planeta, debajo de la barra de vida */
+/* camino al chasquido final: un círculo por victoria y el planeta, debajo de la barra de vida */
 #fases{position:absolute;left:50%;top:calc(50% + 27*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:max(5px,calc(13*var(--u)));padding:calc(3*var(--u)) calc(14*var(--u)) calc(3*var(--u)) calc(18*var(--u));border-radius:99px;background:#0b0812c4;transition:opacity .3s}
 #fases i{position:relative;width:max(10px,calc(24*var(--u)));aspect-ratio:1;border-radius:50%;background:#0b0812;box-shadow:inset 0 0 0 max(2px,calc(3.5*var(--u))) #a9834e}
 #fases i::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff6c8,#ffb52e 45%,#f0561d);box-shadow:0 0 calc(14*var(--u)) #ff8a2a;transform:scale(0);transition:transform .45s cubic-bezier(.2,2.4,.4,1)}

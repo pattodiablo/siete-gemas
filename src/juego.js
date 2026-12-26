@@ -374,8 +374,8 @@ const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema
  sube:['Bien… ahora voy en serio.','Eso era el calentamiento.','¡Basta! ¡Segundo cráneo!']};
 
 // ---------- reglas
-const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],reserva:[null,null],ocupado:true,mejor:1,quieto:0,listo:false,venc:0,planetas:0};   // venc: victorias desde el último chasquido, aunque sean de partidas distintas
-try{J.mejor=+localStorage.getItem('sg-mejor')||1;J.venc=+localStorage.getItem('sg-venc')||0;J.planetas=+localStorage.getItem('sg-planetas')||0}catch{}
+const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],reserva:[null,null],ocupado:true,mejor:1,quieto:0,listo:false,venc:0,planetas:0};   // venc: victorias desde el último chasquido, aunque sean de partidas distintas. Si se guardaron de más, falta una
+try{J.mejor=+localStorage.getItem('sg-mejor')||1;J.venc=Math.min(REGLA.cada-1,+localStorage.getItem('sg-venc')||0);J.planetas=+localStorage.getItem('sg-planetas')||0}catch{}
 const guardaPlaneta=()=>{try{localStorage.setItem('sg-venc',J.venc);localStorage.setItem('sg-planetas',J.planetas)}catch{}};
 function baraja(){const m=[];for(let n=1;n<=13;n++)for(let i=0;i<4;i++)m.push(n);for(let i=0;i<4;i++)m.push('mas');for(let i=0;i<2;i++)m.push('vida');for(let i=0;i<3;i++)m.push('doble','eclipse','tributo');m.push('calavera');for(let i=m.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[m[i],m[k]]=[m[k],m[i]]}J.mazo=m}
 const nums=()=>J.mano.map(c=>c.userData.tipo),suma=()=>nums().reduce((a,b)=>a+b,0)+J.extra.length*3,por2=()=>2**J.dobles.length,total=()=>suma()*Math.max(1,J.mano.length)*por2();

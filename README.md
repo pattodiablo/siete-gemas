@@ -26,14 +26,14 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 - Tributo: el ser gana un 15 % de su vida máxima, aunque la tenga llena. No ocupa lugar ni enciende gema, y la ronda sigue.
 - Corazón: se guarda solo en uno de los dos lugares de la mesa y no se pierde entre rondas. Cuando sale una carta repetida o la Calavera, el juego pregunta si usarlo. Si el jugador no lo usa, pierde la ronda y lo conserva. Si no cabe otro, devuelve un alma; con las tres almas, no hace nada.
 - Siete gemas: golpe doble.
-- Chasquido final: cada 5 victorias el jugador puede destruir el planeta del fondo.
+- Chasquido final: cada 3 victorias el jugador puede destruir el planeta del fondo.
 
 ## Chasquido final
 
 Las victorias se acumulan entre partidas (`sg-venc` en `localStorage`) y las grietas del planeta se encienden a medida que se acerca el momento.
-Debajo de la barra de vida, cinco círculos muestran cuántas llevas y el icono del planeta marca la meta (`fases()` en `src/juego.js`).
-Al vencer al ser por quinta vez, el planeta viene al centro y un aro se cierra sobre él. Hay que chasquear cuando el aro toca el borde, con tres intentos.
-Si lo destruye, el jugador recupera todas las almas, recibe un corazón y aparece un planeta de otro color. Si no, vuelve a intentarlo cinco victorias después.
+Debajo de la barra de vida, tres círculos muestran cuántas llevas y el icono del planeta marca la meta (`fases()` en `src/juego.js`).
+Al vencer al ser por tercera vez, el planeta viene al centro y un aro se cierra sobre él. Hay que chasquear cuando el aro toca el borde, con tres intentos.
+Si lo destruye, el jugador recupera todas las almas, recibe un corazón y aparece un planeta de otro color. Si no, vuelve a intentarlo tres victorias después.
 
 Para verlo sin ganar, abre el juego con `?chasquido` al final de la dirección, por ejemplo http://localhost:5173/?chasquido. No da premio ni gasta victorias.
 En `src/chasquido.js`, `TEXTOS`, `GESTO` y `REGLA` cambian las palabras, la pose de la mano y la dificultad sin tocar lo demás.
