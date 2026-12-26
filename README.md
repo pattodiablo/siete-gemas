@@ -23,12 +23,13 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 - ×2 duplica el golpe completo. Varios se acumulan: dos hacen ×4.
 - Eclipse: te obliga a atacar con el golpe que lleves. Si aún no llevas nada, la ronda termina sin golpe y sin perder un alma.
 - Calavera: hay una sola en el mazo. Pierdes la ronda y un alma al instante, aunque sea la primera carta.
+- Tributo: el ser gana un 15 % de su vida máxima, aunque la tenga llena. No ocupa lugar ni enciende gema, y la ronda sigue.
 - El corazón te salva de una carta repetida o de la Calavera.
 - Siete gemas: golpe doble.
 
 ## El mazo
 
-66 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 3 corazones, 3 Eclipse y 1 Calavera.
+69 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 3 corazones, 3 Eclipse, 3 Tributo y 1 Calavera.
 Si cambias `baraja()`, prueba antes las cantidades con `python3 herramientas/equilibrio.py`.
 
 ## Antes de cada partida
