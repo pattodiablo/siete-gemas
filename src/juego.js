@@ -186,12 +186,23 @@ const talla=()=>{const m=$('marco'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)r
  // tope de píxeles: a pantalla completa en un monitor grande no hace falta dibujar a doble resolución
  R.setPixelRatio(Math.min(devicePixelRatio,2,Math.max(1,Math.sqrt(4.5e6/(W*H)))));R.setSize(W,H,false);
  m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado();if(mesaL&&ENC.ancho!==anchoPuesto)recoloca()};
-// el fondo y la mesa crecen hasta cubrir la ventana; el resto de capas no cambia de tamaño
-let fondoL,mesaL,anchoPuesto=null,movido=false;
-function decorado(){if(!fondoL)return;const E=ENC,x=E.w/2,
-  estira=(m,cx,cy,sx,sy)=>{const c=px(cx,cy,m.userData.z);m.scale.set(sx,sy,1);m.position.set(c.x*(1-sx),c.y*(1-sy),0)};
- const s=Math.max(1,(x+60)/423,(700-E.y+60)/760);estira(fondoL,378,E.ancho?206:700,s,s);
- const k=Math.max(1,(x+19)/397);estira(mesaL,378,670,k,Math.min(k,1.7))}
+// ---------- escenario: cielo, islas, rocas y mesa se colocan según la ventana; ninguno se deforma
+let fondoL,mesaL,anchoPuesto=null,movido=false;const flotan=[];   // flotan: islas y rocas, con su propio vaivén
+// las capas del escenario se crean centradas en el origen: x, y es su centro en píxeles de la ilustración; k, su tamaño
+function coloca(m,x,y,k,g=0){const c=px(x,y,m.userData.z);m.scale.set(k,k,1);m.rotation.z=g;m.position.set(c.x,c.y,0)}
+function decorado(){if(!fondoL)return;const E=ENC,A=E.ancho,izq=E.x,der=E.x+E.w;
+ // cielo: cubre a lo ancho y desde arriba hasta detrás de la mesa; más abajo sigue en espejo
+ const k=Math.max((E.w+130)/1344,(1000-E.y+60)/756);coloca(fondoL,378-(A?0:20)*k,E.y-60+756*k,k);
+ const q=A?1.35:.95;coloca(mesaL,378,664+267*q,q);
+ // islas: llenan el hueco que deja el ser a cada lado
+ const libre=160-izq,g=Math.min(620,Math.max(250,libre*.74)),h=A?E.y+.36*E.h:330;
+ const pon=(i,x,y,w)=>Object.assign(flotan[i].userData,{x,y,k:w/flotan[i].userData.w});
+ pon(0,izq+Math.max(28,libre*.42),h,g);pon(1,der-Math.max(24,libre*.42),h-(A?10:20),g*.94);
+ // rocas: lado (-1 izquierda, 1 derecha), distancia al borde en partes del hueco, altura y tamaño
+ (A?[[-1,.05,.6,88],[1,.8,.47,76],[-1,.74,.6,50],[1,.9,.1,54],[-1,.08,.09,74],[1,.06,.66,96]]
+   :[[-1,.72,.16,74],[1,.4,.36,66],[-1,.22,.38,46],[1,.8,.14,44],[-1,.3,.93,96],[1,.34,.95,86]])
+  .forEach(([l,d,a,w],i)=>pon(i+2,l<0?izq+libre*d:der-libre*d,E.y+a*(A||i>3?E.h:672-E.y),w))}
+function flota(t){const v=calma?0:1;for(const m of flotan){const u=m.userData;coloca(m,u.x+Math.sin(t*u.v*.6+u.f*2)*u.a*.4*v,u.y+Math.sin(t*u.v+u.f)*u.a*v,u.k,Math.sin(t*u.v*.7+u.f)*u.g*v)}}
 const obsM=new ResizeObserver(talla);obsM.observe($('marco'));
 talla();
 let ant=0;function bucle(ms){if(!(import.meta.env.DEV&&window.__parar)){requestAnimationFrame(bucle);const dt=Math.min(.05,(ms-ant)/1000);ant=ms;if(listo)paso(dt)}}
@@ -294,7 +305,7 @@ const lugarEx=i=>({p:px((ENC.ancho?790:662)+(i%2)*10,770+i*Math.min(56,(ENC.anch
 // cartas sin número: van en una columna a la derecha
 const aparte=()=>[...J.corazones,...J.dobles,...J.extra];
 const ordena=()=>Promise.all(aparte().map((o,i)=>va(o,lugarEx(i),.32,{arco:.25})));
-const mazoBase=()=>px(ENC.ancho?-40:96,762,-1.1),MAZO={p:mazoBase(),q:Q(TILT,Math.PI,.16),s:98*kz(-1.1)};
+const mazoBase=()=>px(ENC.ancho?-40:96,ENC.ancho?790:784,-1.1),MAZO={p:mazoBase(),q:Q(TILT,Math.PI,.16),s:98*kz(-1.1)};
 // al pasar de vertical a horizontal cambian de sitio las ranuras, el mazo y las cartas ya jugadas
 const ranuras=[],pila=[],muestra=[];
 function recoloca(){anchoPuesto=ENC.ancho;movido=J.ocupado;const b=mazoBase();MAZO.p.copy(b).add(V3(0,.17,.14));
@@ -556,7 +567,7 @@ let mirX=0,mirY=0,cx=0,cy=0;addEventListener('pointermove',e=>{mirX=e.clientX/in
 function juegoPaso(dt){
  const t=reloj;esperas=esperas.filter(e=>(e.t-=dt)>0||(e.r(),false));
  tw=tw.filter(a=>{a.t+=dt;const u=Math.min(1,a.t/a.d);a.f(a.e(u));if(u>=1){a.r();return false}return true});
- if(corte)cortePaso(dt);hablaPaso(dt);if(J.listo){mueveSer(dt,t);if(!J.ocupado){J.quieto+=dt;if(J.quieto>9){J.quieto=-6;di('ocio');ser.tam=.5}}}
+ if(corte)cortePaso(dt);hablaPaso(dt);flota(t);if(J.listo){mueveSer(dt,t);if(!J.ocupado){J.quieto+=dt;if(J.quieto>9){J.quieto=-6;di('ocio');ser.tam=.5}}}
  for(const o of vivas){const b=o.userData.b.material;b.color.copy(o.userData.bc);b.opacity+=((o.userData.bm*(.8+.2*Math.sin(t*7)))-b.opacity)*Math.min(1,dt*10)}
  const m=calma?0:1;cx+=((mirX*.9+Math.sin(t*.31)*.22)*m-cx)*Math.min(1,dt*2.5);cy+=((-mirY*.5+Math.sin(t*.23)*.12)*m-cy)*Math.min(1,dt*2.5);
  cam.position.set(cx,cy,D);cam.lookAt(0,0,0);R.clear();R.render(S0,cam);R.clearDepth()}
@@ -566,9 +577,17 @@ const ranura=(()=>{const c=document.createElement('canvas');c.width=200;c.height
 const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:true}));
 (async()=>{let pintadas=0;try{
  const letra=Promise.race([document.fonts.load('700 100px "Grenze Gotisch"','0123456789+'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
- const[f,s,b,p,me,ga]=await Promise.all(['fondo.jpg','ser.webp','boca.webp','parpados.webp','mesa.webp','garra.webp'].map(async u=>{const t=await tex(u);carga.va('arte',++pintadas/6);return t}));await Promise.all([letra,manoLista]);
- // el fondo se agranda un poco para que el vaivén de cámara no muestre los bordes
- fondoL=capa(f,-45,-60,846,1119,-7,-20);mesaL=capa(me,-19,-17,794,1378,-2,-10);decorado();
+ const[f,s,b,p,me,ga,ii,id,ro]=await Promise.all(['fondo.webp','ser.webp','boca.webp','parpados.webp','mesa.webp','garra.webp','isla-izq.webp','isla-der.webp','rocas.webp'].map(async u=>{const t=await tex(u);carga.va('arte',++pintadas/9);return t}));await Promise.all([letra,manoLista]);
+ const suelta=(t,w,h,z,orden)=>capa(t,378-w/2,672-h/2,w,h,z,orden);
+ // el cielo mide el doble de alto: la mitad de abajo repite la de arriba en espejo y queda casi toda tras la mesa
+ f.wrapT=T.MirroredRepeatWrapping;fondoL=suelta(f,1344,1512,-7,-20);{const u=fondoL.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)*2-1)}
+ mesaL=suelta(me,1238,535,-2,-10);
+ // lo que flota: v velocidad, a píxeles que sube y baja, g giro, f desfase; el tinte lo aleja
+ const flotante=(t,w,h,z,orden,tinte,u)=>{const m=suelta(t,w,h,z,orden);m.material.color.set(tinte);Object.assign(m.userData,{w,...u});flotan.push(m);return m};
+ flotante(ii,732,680,-5.4,-17,0xc9c6ea,{v:.5,a:9,g:.012,f:0});flotante(id,730,943,-5.4,-17,0xc9c6ea,{v:.43,a:10,g:.01,f:2});
+ for(let i=0;i<6;i++){const lejos=i===2||i===3,m=flotante(ro,256,256,lejos?-6.4:-4.6,lejos?-18:-16,lejos?0x8c88c0:0xb9b4dc,{v:.6+i*.09,a:lejos?6:13,g:.1,f:i*1.7}),u=m.geometry.attributes.uv;
+  for(let k=0;k<u.count;k++)u.setXY(k,(u.getX(k)+i%3)/3,(u.getY(k)+(i<3?1:0))/2)}
+ decorado();
  const cuerpo=capa(s,0,0,756,1000,-4,-15,20,26);bocaL=capa(b,270,300,220,200,-4,-14,8,32);parpL=capa(p,262,212,228,60,-4,-13,6,2);capas=[cuerpo,bocaL,parpL];
  garraD=capa(ga,590,625,166,125,-1.9,-8);
  for(const m of[...capas,garraD])disuelve(m.material);

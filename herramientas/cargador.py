@@ -25,7 +25,7 @@ f=Image.linear_gradient('L').resize(s.size).point(lambda v:255 if v<130 else max
 s=ImageEnhance.Brightness(s.convert('RGB')).enhance(.62);s.putalpha(Ch.multiply(a,f));guarda(s.resize((545,555),Image.LANCZOS),'ser.webp',62)
 
 # --- el cosmos, oscuro y apenas desenfocado
-c=Image.open('../public/fondo.jpg').convert('RGB').resize((605,800),Image.LANCZOS).filter(Fi.GaussianBlur(.6))
+c=Image.open('originales/fondo.png').convert('RGB').filter(Fi.GaussianBlur(.6))
 guarda(ImageEnhance.Brightness(c).enhance(.5),'cosmos.webp',68)
 
 # --- las siete gemas facetadas, en las coordenadas del recorte

@@ -61,7 +61,12 @@ El arte sale de los originales con `python3 herramientas/cargador.py`, que escri
 - `ACC`: animaciones de la mano.
 
 - `ENC` y `encuadra()`: qué parte de la escena se ve según la pantalla.
-- `decorado()`: cuánto crecen el fondo y la mesa para cubrirla.
+- `decorado()`: dónde van y cuánto miden el cielo, las islas, las rocas y la mesa. `flota()` los mece.
+
+## Escenario
+
+El cielo, las dos islas, las seis rocas y la mesa son imágenes sueltas de `herramientas/originales/`.
+`python3 herramientas/escenario.py` les limpia la transparencia, las recorta y las escribe en `public/`. El ser sale de `herramientas/capas.py`.
 
 ## Efectos de sonido
 
