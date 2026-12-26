@@ -11,6 +11,10 @@ Necesitas Node 20.19 o más nuevo.
 
 `npm run build` deja la versión final en `dist/`. Para itch.io, comprime **el contenido** de `dist/` en un .zip.
 
+## Publicarlo
+
+Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el juego y lo publica en https://pattodiablo.github.io/siete-gemas/. En la configuración del repositorio, **Pages > Source** debe estar en **GitHub Actions**.
+
 ## Reglas
 
 - Pedir: cada número nuevo enciende una gema. Si se repite, pierdes la ronda y un alma.
