@@ -268,10 +268,10 @@ const lugarEx=i=>({p:px((ENC.ancho?790:662)+(i%2)*10,770+i*(i<4?56:20),-1.05+i*.
 const ordena=()=>Promise.all([...J.corazones,...J.extra].map((o,i)=>va(o,lugarEx(i),.32,{arco:.25})));
 const mazoBase=()=>px(ENC.ancho?-40:96,762,-1.1),MAZO={p:mazoBase(),q:Q(TILT,Math.PI,.16),s:98*kz(-1.1)};
 // al pasar de vertical a horizontal cambian de sitio las ranuras, el mazo y las cartas ya jugadas
-const ranuras=[],pila=[];
+const ranuras=[],pila=[],muestra=[];
 function recoloca(){anchoPuesto=ENC.ancho;movido=J.ocupado;const b=mazoBase();MAZO.p.copy(b).add(V3(0,.17,.14));
  ranuras.forEach((m,i)=>pon(m,lugar(i)));pila.forEach((m,i)=>m.position.copy(b).add(V3(0,i*.03,i*.02)));
- J.mano.forEach((o,i)=>pon(o,lugar(i)));[...J.corazones,...J.extra].forEach((o,i)=>pon(o,lugarEx(i)))}
+ J.mano.forEach((o,i)=>pon(o,lugar(i)));[...J.corazones,...J.extra].forEach((o,i)=>pon(o,lugarEx(i)));muestra.forEach((o,i)=>pon(o,lugar(i)))}
 const FRENTE={p:px(378,622,1.4),q:Q(-.06,Math.PI,.05),s:182*kz(1.4)};
 
 // ---------- animador: todo avanza con el reloj del juego
@@ -306,7 +306,7 @@ $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.ga
 
 // ---------- habla: globo, boca y sílabas al mismo tiempo
 let habla=null;const globo=$('globo'),pg_=globo.firstElementChild;
-const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',salva:'rabia',mas:'mofa',siete:'panico',ocio:'aburrido',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
+const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',salva:'rabia',mas:'mofa',siete:'panico',ense1:'mofa',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
 function di(k,{dura=1.7}={}){const op=FR[k].filter(t=>FR[k].length<2||t!==dicho[k]),txt=dicho[k]=azar(op);const oye=suena(VOZ[k]);
  habla={txt,oye,i:0,t:0,dura:dura+txt.length*.028,fin:0};pg_.textContent=txt;globo.classList.add('si')}
 const calla=()=>{habla=null;ser.bocaM=0;globo.classList.remove('si')};
@@ -316,7 +316,9 @@ function hablaPaso(dt){
  if(!habla)return;const h=habla;h.fin+=dt;
  if(!h.oye){h.t-=dt;if(h.i<h.txt.length&&h.t<=0){const c=h.txt[h.i++].toLowerCase().normalize('NFD')[0];ser.bocaM='ao'.includes(c)?.95:'eiu'.includes(c)?.5:0;h.t=.05}else if(h.i>=h.txt.length)ser.bocaM=0}
  if(h.fin>h.dura)calla()}
-const FR={otra:['¿Otra vez tú? Me encanta.'],derrota:['¡Nooo… mi capucha…!'],inicio:['Siete gemas. Un mazo. ¿Te atreves, mortal?'],
+const FR={ense1:['Cada número distinto enciende una gema.'],ense2:['Pero si un número se repite… ¡pierdes la ronda!'],
+ baraja:['Barajo yo. No parpadees.','Que las estrellas se revuelvan…','Mezclo tu suerte, mortal.'],corta:['Ahora tú: toca donde quieras partir el mazo.'],
+ cortado:['¿Justo ahí? Qué mal lugar.','Tú lo partiste. Luego no llores.','Mmm… interesante corte.'],otra:['¿Otra vez tú? Me encanta.'],derrota:['¡Nooo… mi capucha…!'],inicio:['Siete gemas. Un mazo. ¿Te atreves, mortal?'],
  poco:['Una carta… qué valiente.','Vas bien. Sospechosamente bien.','Mmm… sigue, sigue.','Eso lo saca hasta mi abuela.'],
  medio:['¿Otra… mortal?','Yo que tú… pediría otra.','¿Escuchas eso? Es tu suerte huyendo.','Te tiembla el guante.'],
  mucho:['No lo hagas… o hazlo. ¡Hazlo!','Una más y serás leyenda. O ceniza.','Ni yo quiero mirar.'],
@@ -345,6 +347,9 @@ const cifra=(t,v)=>{const c=$('cifra');c.textContent=t;c.classList.toggle('cura'
 const halo2=(o,c,m)=>{o.userData.bc.set(c);o.userData.bm=m};
 const libre=()=>{J.ocupado=false;if(movido)recoloca();J.quieto=0;pinta()};
 
+async function voltea(c,{s}=FRENTE){
+ SON.vira();const q0=c.quaternion.clone(),q1=Q(-.06,0,-.03),qm=Q(-.06,Math.PI/2,0);
+ await anima(.26,u=>{u<.5?c.quaternion.slerpQuaternions(q0,qm,u*2):c.quaternion.slerpQuaternions(qm,q1,u*2-1);c.scale.setScalar(s*(1+.18*Math.sin(Math.PI*u)))});}
 async function pedir(){
  if(J.ocupado)return;J.ocupado=true;audio();calla();SON.toque();ACC.pedir();const r=J.r=riesgo();pinta();
  if(J.mazo.length<8)baraja();
@@ -353,8 +358,7 @@ async function pedir(){
  await va(c,FRENTE,.42,{arco:1.2,e:sale});ser.m.gx=ser.m.gy=0;ser.m.lean=0;
  // suspenso: más riesgo, más largo
  if(r>.1&&!J.corazones.length){ser.m.nod=.5;const lat=r>.3?2:1;for(let i=0;i<lat;i++){SON.late(r);halo2(c,0xff5a4a,.35+r);const p=c.position.clone();await anima(.3+r*.35,u=>{c.position.copy(p);if(!calma)c.position.x+=Math.sin(u*40)*.03*(r*2);c.scale.setScalar(FRENTE.s*(1+.06*Math.sin(Math.PI*u)))})}}
- SON.vira();const q0=c.quaternion.clone(),q1=Q(-.06,0,-.03),s=FRENTE.s,qm=Q(-.06,Math.PI/2,0);
- await anima(.26,u=>{u<.5?c.quaternion.slerpQuaternions(q0,qm,u*2):c.quaternion.slerpQuaternions(qm,q1,u*2-1);c.scale.setScalar(s*(1+.18*Math.sin(Math.PI*u)))});
+ await voltea(c);
  ser.m.nod=0;const rep=typeof tipo==='number'&&J.mano.find(o=>o.userData.tipo===tipo);
  halo2(c,rep?0xff2030:tipo==='mas'?0x5dff8a:tipo==='vida'?0xff6a86:0xffc45a,1);
  if(rep)return repetida(c,rep);
@@ -402,9 +406,92 @@ async function sube(){di('derrota',{dura:3});ser.m.nod=.9;ser.m.lean=-.05;ser.go
  baraja();const c=new T.Color(TINTE[(J.nivel-1)%TINTE.length]);[...capas,garraD].forEach(m=>m.material.color.copy(c));ser.m.nod=0;ser.m.lean=0;ser.lean=0;ser.nod=0;pinta();
  cifra('Nivel '+J.nivel);SON.siete();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di('sube');await espera(.6);libre()}
 function fin(){calla();callaVoz(.4);SON.pierde();const f=$('fin');f.querySelector('h1').textContent='El mazo gana';f.querySelector('p').textContent=`Llegaste al nivel ${J.nivel}. Tu mejor marca es el nivel ${Math.max(J.mejor,J.nivel)}.`;f.classList.add('si')}
-function nueva(){Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3});[...capas,garraD].forEach(m=>m.material.color.set(0xffffff));baraja();$('fin').classList.remove('si');di('otra');libre()}
+function nueva(){Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3});[...capas,garraD].forEach(m=>m.material.color.set(0xffffff));baraja();$('fin').classList.remove('si');pinta();di('otra');prepara()}
+
+// ---------- antes de jugar: explicación (solo la primera vez), barajado y corte del mazo
+const NB=18;                                  // cartas que se ven al barajar; el mazo de verdad es J.mazo
+let baza=[],corte=null,fase=null,prisa=1;     // fase: qué hace el botón dorado en este momento
+const boton=(txt,f)=>{fase=f;const b=$('sigue');b.hidden=!f;if(f)b.textContent=txt};
+const pulsa=txt=>new Promise(r=>boton(txt,()=>{audio();boton();r()}));
+const primera=()=>{try{return!localStorage.getItem('sg-visto')}catch{return false}};
+async function prepara(){
+ J.ocupado=true;pinta();$('marco').classList.add('previo');
+ if(primera()){await explica();try{localStorage.setItem('sg-visto','1')}catch{}}
+ // el navegador no deja sonar nada hasta el primer toque: por eso el primer barajado lo pide el jugador
+ else if(AC?.state!=='running')await pulsa('Barajar');
+ await baraja3D();await parte();$('marco').classList.remove('previo');libre()}
+
+// dos números distintos encienden gemas y el tercero repite: se ve lo que pasa sin gastar un alma
+async function explica(){
+ let fuera=false;const toque=pulsa('Saltar').then(()=>fuera=true),pausa=s=>Promise.race([espera(s),toque]);
+ const saca=async(n,a=FRENTE)=>{const c=nuevaCarta(n);muestra.push(c);pon(c,MAZO);SON.carta();await va(c,a,.42,{arco:1.2,e:sale});await voltea(c,a);return c};
+ const demo=async()=>{
+  di('ense1',{dura:99});await pausa(.5);
+  for(const[k,n]of[4,9].entries()){if(fuera)return;const c=await saca(n);halo2(c,0xffc45a,1);if(fuera)return;ACC.gana();SON.gema(k);await va(c,lugar(k),.4,{arco:.6});halo2(c,0xffc45a,0);await pausa(.55)}
+  if(fuera)return;const c=await saca(4,{...FRENTE,p:px(555,800,.6),s:165*kz(.6)}); // más abajo, para que el globo no la tape
+  if(fuera)return;
+  halo2(c,0xff2030,1);halo2(muestra[0],0xff2030,1);SON.pierde();ACC.repetida();di('ense2',{dura:99});ser.m.nod=-.6;await pausa(1.4);ser.m.nod=0;if(!fuera)$('sigue').textContent='Entendido'};
+ const d=demo();await toque;await d;calla();ser.m.nod=0;ACC.reposo();
+ const m=muestra.splice(0);await Promise.all(m.map(o=>{const s=o.scale.x;return anima(.22,u=>o.scale.setScalar(s*(1-u)+.001)).then(()=>quita(o))}))}
+
+// el mazo flota sobre la mesa, entre el ser y la mano. dx, dy en píxeles de la ilustración
+const mesaB=()=>ENC.ancho?{y:752,w:112,paso:36}:{y:795,w:128,paso:29};
+const enMesa=(j,dx=0,dy=0,rz=0)=>{const m=mesaB();return{p:px(378+dx,m.y+dy-j*1.3,-1+j*.014),q:Q(-.35,0,rz),s:m.w*kz(-1)}};
+const enMazo=j=>{const f=j/(NB-1)*5;return{p:mazoBase().add(V3(0,f*.03,f*.02)),q:Q(TILT,0,.16),s:MAZO.s}};
+const tic=()=>soplo(.035,2600+Math.random()*1600,.22);
+const enFila=(l,a,d,cada,o,ruido)=>Promise.all(l.map((c,i)=>espera(i*cada*prisa).then(()=>{ruido?.();return va(c,a(i),d*prisa,o)})));
+async function baraja3D(){
+ baraja();prisa=1;di('baraja',{dura:1.4});
+ for(let j=0;j<NB;j++){const c=nuevaCarta('dorso');pon(c,enMazo(j));baza.push(c)}pila.forEach(m=>m.visible=false);
+ SON.carta();ser.m.gx=20;ser.m.gy=-20;await enFila(baza,j=>enMesa(j),.36,.008,{arco:.8});
+ for(let v=0;v<(calma?1:2);v++){
+  // dos montones que se entreveran carta por carta
+  const h=NB/2;SON.vira();ser.m.gx=v?-14:22;ser.m.gy=v?24:-24;
+  await Promise.all(baza.map((c,j)=>va(c,j<h?enMesa(j,-105,0,.17):enMesa(j-h,105,0,-.17),.22*prisa,{arco:.2})));
+  baza=baza.map((_,j)=>baza[(j>>1)+(j%2?h:0)]);
+  await enFila(baza,j=>enMesa(j),.17,.032,{arco:.35},tic);SON.toque()}
+ if(!calma){ // remolino: las cartas orbitan como una galaxia y vuelven al montón
+  soplo(1.1,300,.3,2600);nota(110,1.1,{tipo:'triangle',v:.14,f2:440});ser.m.gx=0;ser.m.gy=-40;ser.m.nod=-.35;
+  await anima(1.15*prisa,u=>{const r=Math.sin(Math.PI*u);baza.forEach((c,j)=>{const a=j/NB*Math.PI*2+u*Math.PI*3,e=enMesa(j,Math.cos(a)*235*r,Math.sin(a)*82*r,u*Math.PI*2);e.p.z+=Math.sin(a)*.5*r;e.s*=1-.22*r;pon(c,e);halo2(c,COL[j%7],r*.55);if(Math.random()<.05)chispas(e.p,COL[j%7],1,.6)})});
+  baza.forEach(c=>halo2(c,0xffc45a,0));SON.impacto();sacudida=.3}
+ ser.m.gx=ser.m.gy=ser.m.nod=0}
+
+// el jugador elige el punto: las cartas se abren en abanico y se separan bajo su dedo
+const hueco=c=>{const m=mesaB();return 378+(c-NB/2)*m.paso};
+const enAbanico=(j,c)=>{const m=mesaB(),n=(j-(NB-1)/2)/((NB-1)/2),d=j<c?c-1-j:j-c,cerca=Math.max(0,1-d/3);
+ const a=enMesa(0,(j-(NB-1)/2)*m.paso+(j<c?-24:24),n*n*22-cerca*12,-n*.1+(j<c?1:-1)*cerca*.05);a.p.z+=j*.014;return a};
+function apunta(X){if(!corte)return;corte.suyo=true;const m=mesaB();ponCorte(Math.round((X-378)/m.paso+NB/2))}
+function ponCorte(c){c=Math.min(NB-1,Math.max(1,c));if(c===corte.c)return;corte.c=c;tic()}
+function cortePaso(dt){
+ // mientras no toque nada, el hueco pasea para invitarlo
+ if(!corte.suyo&&!calma)corte.c=Math.round(NB/2+Math.sin((corte.t+=dt)*1.3)*5);
+ const c=corte.c,k=1-Math.exp(-dt*13);baza.forEach((o,j)=>{const a=enAbanico(j,c);o.position.lerp(a.p,k);o.quaternion.slerp(a.q,k);o.scale.setScalar(o.scale.x+(a.s-o.scale.x)*k);halo2(o,0xffd27a,j===c||j===c-1?.75:0)});
+ // el índice del guantelete sigue el hueco
+ const ek=ENC.mano.s/.9;pose({i:-.04,m:.8,a:.88,n:.92,pu:.6,y:.12,x:((hueco(c)-378)*kz(0)-ENC.mano.x)/ek+.42},90,16)}
+async function parte(){
+ SON.carta();di('corta',{dura:99});corte={c:NB/2,t:0,suyo:calma};await pulsa('Partir aquí');
+ const c=corte.c;corte=null;calla();SON.vira();SON.toque();flash('#ffe9b0',.2);sacudida=.6;for(let i=0;i<5;i++)chispas(px(hueco(c),mesaB().y-70+i*35,-.5),COL[6],5,1.8);
+ inicio();pose({i:-.05,m:-.05,a:-.05,n:-.05,pu:.3,rx:-.35,y:.3},260,17);en(.45,()=>pose({}));
+ // J.mazo se roba por el final: ese extremo es la parte de arriba, a la derecha del abanico
+ const n=J.mazo.length,k=Math.min(n-1,Math.max(1,Math.round(n*c/NB)));J.mazo=[...J.mazo.slice(k),...J.mazo.slice(0,k)];
+ const abajo=baza.slice(0,c),arriba=baza.slice(c);baza.forEach(o=>halo2(o,0xffc45a,0));
+ await Promise.all([...abajo.map((o,j)=>va(o,enMesa(j,-110,0,.08),.28)),...arriba.map((o,j)=>va(o,enMesa(j,110,0,-.08),.28))]);
+ di('cortado',{dura:1.1});
+ // lo de abajo pasa encima
+ baza=[...arriba,...abajo];await Promise.all([...arriba.map((o,j)=>va(o,enMesa(j),.3)),...abajo.map((o,j)=>va(o,enMesa(arriba.length+j),.42,{arco:1.1}))]);
+ SON.toque();await espera(.12);SON.carta();await enFila(baza,enMazo,.34,.01,{arco:.7});
+ pila.forEach(m=>m.visible=true);baza.forEach(quita);baza=[]}
+{const M=$('marco'),X=e=>{const b=M.getBoundingClientRect();return{x:ENC.x+(e.clientX-b.left)/b.width*ENC.w,y:ENC.y+(e.clientY-b.top)/b.height*ENC.h}};let baja=null;
+ const zona=e=>{const p=X(e);return!e.target.closest('button')&&p.y>620&&p};
+ M.addEventListener('pointerdown',e=>{baja=null;if(!fase&&baza.length)prisa=.4;const p=zona(e);if(p){baja=corte;if(corte)apunta(p.x)}});
+ M.addEventListener('pointermove',e=>{const p=corte&&zona(e);if(p)apunta(p.x)});
+ M.addEventListener('pointerup',e=>{if(corte&&baja===corte&&zona(e))fase?.();baja=null})}
+$('sigue').onclick=()=>fase?.();
 $('pedir').onclick=pedir;$('guardar').onclick=guardar;$('otra').onclick=nueva;
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$('fin').classList.contains('si')?nueva():pedir()}if(e.code==='Enter'||e.code==='ArrowLeft'){if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();guardar()}});
+addEventListener('keydown',e=>{
+ if(corte&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();corte.suyo=true;ponCorte(corte.c+(e.code==='ArrowLeft'?-1:1));return}
+ if(e.repeat)return;if(fase){if((e.code==='Space'||e.code==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();fase()}return}
+ if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$('fin').classList.contains('si')?nueva():pedir()}if(e.code==='Enter'||e.code==='ArrowLeft'){if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();guardar()}});
 
 // dentro de un portal, la rueda y las flechas no deben mover la página que contiene el juego
 addEventListener('wheel',e=>e.preventDefault(),{passive:false});
@@ -415,7 +502,7 @@ let mirX=0,mirY=0,cx=0,cy=0;addEventListener('pointermove',e=>{mirX=e.clientX/in
 function juegoPaso(dt){
  const t=reloj;esperas=esperas.filter(e=>(e.t-=dt)>0||(e.r(),false));
  tw=tw.filter(a=>{a.t+=dt;const u=Math.min(1,a.t/a.d);a.f(a.e(u));if(u>=1){a.r();return false}return true});
- hablaPaso(dt);if(J.listo){mueveSer(dt,t);if(!J.ocupado){J.quieto+=dt;if(J.quieto>9){J.quieto=-6;di('ocio');ser.tam=.5}}}
+ if(corte)cortePaso(dt);hablaPaso(dt);if(J.listo){mueveSer(dt,t);if(!J.ocupado){J.quieto+=dt;if(J.quieto>9){J.quieto=-6;di('ocio');ser.tam=.5}}}
  for(const o of vivas){const b=o.userData.b.material;b.color.copy(o.userData.bc);b.opacity+=((o.userData.bm*(.8+.2*Math.sin(t*7)))-b.opacity)*Math.min(1,dt*10)}
  const m=calma?0:1;cx+=((mirX*.9+Math.sin(t*.31)*.22)*m-cx)*Math.min(1,dt*2.5);cy+=((-mirY*.5+Math.sin(t*.23)*.12)*m-cy)*Math.min(1,dt*2.5);
  cam.position.set(cx,cy,D);cam.lookAt(0,0,0);R.clear();R.render(S0,cam);R.clearDepth()}
@@ -435,7 +522,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  FILA.forEach((_,i)=>{const a=lugar(i),m=new T.Mesh(GC,new T.MeshBasicMaterial({map:ranura,transparent:true,depthTest:false,depthWrite:false}));pon(m,a);m.renderOrder=-7;S0.add(m);ranuras.push(m)});
  for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m);pila.push(m)}
  recoloca();for(let n=1;n<=13;n++)R.initTexture(cara(n));
- poner(0);baraja();J.listo=true;$('aviso').remove();libre();di('inicio',{dura:2.6})
+ poner(0);baraja();J.listo=true;$('aviso').remove();if(!primera())di('inicio',{dura:2.6});prepara()
 }catch(e){console.error(e);$('aviso').textContent='No se pudo cargar el juego. Recarga la página.'}})();
-if(import.meta.env.DEV)window.__juego={ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta};
+if(import.meta.env.DEV)window.__juego={ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta,get corte(){return corte},get baza(){return baza}};
 requestAnimationFrame(bucle);

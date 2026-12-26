@@ -18,6 +18,12 @@ Necesitas Node 20.19 o más nuevo.
 - +3 suma al golpe. El corazón te salva de una carta repetida.
 - Siete gemas: golpe doble.
 
+## Antes de cada partida
+
+1. Solo la primera vez, `explica()` muestra con tres cartas que un número repetido pierde la ronda. Se puede saltar. Queda anotado en `localStorage` como `sg-visto`; bórralo para verla de nuevo.
+2. `baraja3D()` baraja a la vista. Un toque lo acelera.
+3. `parte()` deja que el jugador elija dónde partir el mazo. El corte es real: cambia el orden de `J.mazo`.
+
 ## Qué hay en cada carpeta
 
 | Ruta | Contenido |
@@ -47,7 +53,7 @@ El juego llena todo el espacio que le den y se reacomoda solo al girar el celula
 Todo usa las coordenadas de la ilustración de 756 × 1344. Al girar cambia la ventana, y `recoloca()` mueve las cartas y el mazo.
 Medidas de Poki (16:9) para probar: 640 × 360, 836 × 470 y 1031 × 580. [Requisitos](https://developers.poki.com/guide/requirements-quality).
 
-Teclado: espacio pide, Enter guarda.
+Teclado: espacio pide, Enter guarda. Al partir el mazo, las flechas mueven el corte y espacio lo confirma.
 
 ## Créditos
 
