@@ -50,7 +50,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #guardar{left:max(calc(16*var(--u) + var(--si)),calc(50% - 440*var(--u)));background:var(--piedra);color:var(--ink);box-shadow:inset 0 0 0 calc(4*var(--u)) #8b6a3c,inset 0 calc(-12*var(--u)) 0 #0005,0 calc(6*var(--u)) calc(18*var(--u)) #000a}#pedir,#sigue{right:max(calc(16*var(--u) + var(--sd)),calc(50% - 440*var(--u)));background:var(--oro);color:#2a1a10}
 /* antes de jugar (explicación, barajado y corte) solo se ve el botón dorado */
 #sigue[hidden],.previo #guardar,.previo #pedir{display:none}
-#fin{position:absolute;inset:0;display:none;place-content:center;justify-items:center;text-align:center;gap:calc(20*var(--u));background:#0c0714d9;padding:20px}#fin.si{display:grid}
+#fin{position:absolute;inset:0;display:none;place-content:center;justify-items:center;text-align:center;gap:calc(20*var(--u));background:#0c0714d9;padding:20px}#fin.si{display:grid;animation:velo .4s both}#fin.si>*{animation:llega .4s both}#fin.si>p{animation-delay:.08s}#fin.si>button{animation-delay:.14s}
+@keyframes velo{from{opacity:0}}@keyframes llega{from{opacity:0;transform:translateY(calc(-40*var(--u)))}}
 #fin h1{margin:0;font:700 max(38px,calc(104*var(--u)))/1 'Grenze Gotisch',serif;color:var(--oro)}#fin p{margin:0;font-size:max(17px,calc(36*var(--u)));max-width:24ch}
 #otra{border:0;border-radius:14px 20px 15px 19px;background:var(--oro);color:#2a1a10;font:800 max(19px,calc(44*var(--u))) 'Alegreya Sans',sans-serif;padding:14px 34px;cursor:pointer}
 /* horizontal: el globo sale a la izquierda de la cabeza; los botones quedan a los lados de la mano */

@@ -37,6 +37,13 @@ Si lo destruye, el jugador recupera todas las almas, empieza la ronda con un cor
 Para verlo sin ganar, abre el juego con `?chasquido` al final de la dirección, por ejemplo http://localhost:5173/?chasquido. No da premio ni gasta victorias.
 En `src/chasquido.js`, `TEXTOS`, `GESTO` y `REGLA` cambian las palabras, la pose de la mano y la dificultad sin tocar lo demás.
 
+## Perder la partida
+
+Al quedarse sin almas, el guantelete se parte en sus piezas y cae; luego salen el resultado y "Otra vez". Un toque adelanta el resultado una vez que las piezas se sueltan.
+Al empezar de nuevo, la mano vuelve entera desde abajo. En `src/derrota.js`, `RITMO` cambia los tiempos y `PLACAS`, en cuántos pedazos se parten la palma y el brazo.
+
+Para verlo sin perder, abre el juego con `?derrota`, por ejemplo http://localhost:5173/?derrota.
+
 ## El mazo
 
 69 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 3 corazones, 3 Eclipse, 3 Tributo y 1 Calavera.
@@ -59,6 +66,7 @@ El arte sale de los originales con `python3 herramientas/cargador.py`, que escri
 | --- | --- |
 | `src/juego.js` | Todo el juego: mano, ser, cartas, voces y reglas |
 | `src/chasquido.js` | El planeta del fondo y el chasquido final |
+| `src/derrota.js` | El guantelete que se parte al perder la partida |
 | `src/efectos.js` | Carga y reproduce los efectos de sonido |
 | `src/estilo.css` | Botones, barra, globo de texto y pantalla final |
 | `public/` | Capas pintadas, modelo de la mano, voces (`voz/`) y efectos (`fx/`) |

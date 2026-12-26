@@ -118,6 +118,10 @@ const HAZ={
   golpe(p,t,210,34,.75,{v:1.1,sat:3.4,cae:.09});golpe(p,t+.12,120,30,.9,{v:.6,sat:3,cae:.12});aire(p,t,2.4,[[0,5200],[.12,1500],[2.4,90]],[[0,0],[.002,1],[.15,.6],[.8,.28],[2.4,0]],{v:1.1,tipo:'l',q:.7});aire(p,t,.07,2600,[[0,0],[.001,1],[.07,0]],{v:.7,q:.6});
   astillas(p,t+.03,2.6,90,240,2400,{v:.24,dur:.03,M:MADERA.map(([r,a,d])=>[r,a,d*13]),pot:1.7});astillas(p,t+.05,2.2,50,1900,6500,{v:.09,dur:.07,pot:1.8});[0,7,12,16].forEach(n=>coro(p,t+.25,2.6,G3*semi(n),[[0,0],[.7,1],[1.4,.7],[2.6,0]],{v:.11,voces:4}));
   return acaba(sala(p,{mezcla:.42,cola:2.6,brillo:.4}),.86,{alto:32,filo:8500})}],
+ // el guantelete se parte: 0,6 s de crujidos de metal, el quiebre y las piezas que caen tintineando
+ quiebra:[1,()=>{const p=pista(3.6),t=.6,HIERRO=[[1,1,1],[1.51,.6,.7],[2.63,.45,.5],[4.1,.25,.3]];for(let i=0;i<16;i++){const u=(i/16)**.6;modos(p,u*t,entre(260,1100),HIERRO,{v:.08+.2*u,dur:.05,a:.0006,lugar:ruido()*.6});aire(p,u*t,.03,2400,[[0,0],[.001,1],[.03,0]],{v:.12+.25*u})}aire(p,0,t,[[0,140],[t,700]],[[0,0],[t,1]],{v:.3,q:1.2,grano:80});
+  golpe(p,t,170,46,.28,{v:.8,sat:2.8,cae:.05});aire(p,t,.3,[[0,4200],[.3,900]],[[0,0],[.001,1],[.04,.4],[.3,0]],{v:.7,q:.7});astillas(p,t,.12,14,320,1500,{v:.3,dur:.13,M:HIERRO,pot:1});astillas(p,t+.1,1.5,30,420,2600,{v:.17,dur:.11,M:HIERRO,pot:1.3});
+  for(let i=0;i<7;i++)modos(p,t+.25+i*.13+entre(0,.05),G3*8*semi(-ESC[i]),VIDRIO,{v:.06,dur:.2,lugar:ruido()*.8});golpe(p,t+.95,110,50,.16,{v:.4,sat:2});return acaba(sala(p,{mezcla:.3,cola:1.5,brillo:.4}),.62,{alto:40,filo:8500})}],
 };
 
 const pide=process.argv.slice(2);let total=0;

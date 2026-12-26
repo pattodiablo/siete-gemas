@@ -8,6 +8,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {SON,cargaFx,conecta} from './efectos.js';
 import {REGLA,TEXTOS,creaPlaneta,creaMomento,sitio,tinte} from './chasquido.js';
+import {creaDerrota} from './derrota.js';
 // archivos de public/, con ruta relativa para que funcione en itch.io o en cualquier subcarpeta
 const A=import.meta.env.BASE_URL;
 const $=i=>document.getElementById(i),calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -489,8 +490,14 @@ function amanece(){const u=planeta.userData.u,a=u.uA.value,c=u.uCalor.value;tint
 // ?chasquido en la dirección lo muestra al empezar, sin premio y sin gastar victorias
 async function ensayo(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');di('derrota',{dura:1.4});await espera(1);SON.disuelve();await anima(1.1,u=>{DIS.value=u},u=>u);DIS.value=1;calla();callaVoz(.1);
  await chasquido();amanece();await anima(1,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1}
-function fin(){calla();callaVoz(.4);SON.pierde();const f=$('fin');f.querySelector('h1').textContent='El mazo gana';f.querySelector('p').textContent=`Llegaste al nivel ${J.nivel}. Tu mejor marca es el nivel ${Math.max(J.mejor,J.nivel)}. ${TEXTOS.falta(REGLA.cada-J.venc)}`;f.classList.add('si')}
-function nueva(){Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3});[...capas,garraD].forEach(m=>m.material.color.set(0xffffff));baraja();$('fin').classList.remove('si');pinta();di('otra');prepara()}
+// ?derrota en la dirección muestra el final de la partida al empezar; "Otra vez" sigue con una partida normal
+async function ensayoFin(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');J.almas=0;pinta();await fin()}
+// se acabaron las almas: el guantelete se parte y cae (derrota.js), y luego sale el resultado. Cuando ya se soltó, un toque lo adelanta
+let derrota=null;
+async function fin(){calla();callaVoz(.4);inicio();pinta();ser.m.nod=-.5;ser.ojoM=.95;
+ await new Promise(r=>derrota.rompe(()=>tocaEn=r).then(r));tocaEn=null;ser.m.nod=0;const f=$('fin');f.querySelector('h1').textContent='El mazo gana';f.querySelector('p').textContent=`Llegaste al nivel ${J.nivel}. Tu mejor marca es el nivel ${Math.max(J.mejor,J.nivel)}. ${TEXTOS.falta(REGLA.cada-J.venc)}`;f.classList.add('si')}
+function nueva(){if(!$('fin').classList.contains('si'))return;derrota.entera();inicio();act.y=-6;vel.y=0;pose({},60,13);   // la mano vuelve entera, desde abajo
+ Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3});[...capas,garraD].forEach(m=>m.material.color.set(0xffffff));baraja();$('fin').classList.remove('si');pinta();di('otra');prepara()}
 
 // ---------- antes de jugar: explicación (solo la primera vez), barajado y corte del mazo
 const NB=18;                                  // cartas que se ven al barajar; el mazo de verdad es J.mazo
@@ -573,7 +580,7 @@ $('sigue').onclick=e=>fase?.(e);
 $('pedir').onclick=pedir;$('guardar').onclick=guardar;$('otra').onclick=nueva;
 addEventListener('keydown',e=>{
  if(corte&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();corte.suyo=true;ponCorte(corte.c+(e.code==='ArrowLeft'?-1:1));return}
- if(e.repeat)return;if(fase){if((e.code==='Space'||e.code==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();fase()}return}
+ if(e.repeat)return;if(!fase&&tocaEn&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();return tocaEn()}if(fase){if((e.code==='Space'||e.code==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();fase()}return}
  if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$('fin').classList.contains('si')?nueva():pedir()}if(e.code==='Enter'||e.code==='ArrowLeft'){if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();guardar()}});
 
 // dentro de un portal, la rueda y las flechas no deben mover la página que contiene el juego
@@ -602,6 +609,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  planeta=creaPlaneta(pl,kz,-6.8);S0.add(planeta);tinte(planeta,J.planetas);planeta.userData.u.uCalor.value=calor();
  momento=creaMomento({S0,planeta,kz,px,anima,espera,halo,radial,SON,COL,brillo,chispas,pos,poner,flash,cifra,boton,orden,calma,pose:(...a)=>{inicio();pose(...a)},sitio:()=>sitio(planeta,ENC,reloj,calma),
   tiembla:v=>temblor=Math.max(temblor,v),estallido:v=>est=v,toca:f=>tocaEn=f,cadaCuadro:f=>cuadros.add(f)});
+ derrota=creaDerrota({S,N,mano,gemas,borde,COL,brillo,chispas,poner,pose,lanzar,sombra,flash,espera,SON,calma,cadaCuadro:f=>cuadros.add(f),estallido:v=>est=v});
  mesaL=suelta(me,1238,535,-2,-10);
  // lo que flota: v velocidad, a píxeles que sube y baja, g giro, f desfase; el tinte lo aleja
  const flotante=(t,w,h,z,orden,tinte,u)=>{const m=suelta(t,w,h,z,orden);m.material.color.set(tinte);Object.assign(m.userData,{w,...u});flotan.push(m);return m};
@@ -616,7 +624,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  FILA.forEach((_,i)=>{const a=lugar(i),m=new T.Mesh(GC,new T.MeshBasicMaterial({map:ranura,transparent:true,depthTest:false,depthWrite:false}));pon(m,a);m.renderOrder=-7;S0.add(m);ranuras.push(m)});
  for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m);pila.push(m)}
  recoloca();for(let n=1;n<=13;n++)R.initTexture(cara(n));for(const k of['mas','vida','doble','eclipse','calavera','tributo'])R.initTexture(cara(k));
- poner(0);baraja();await carga.cierra();J.listo=true;if(new URLSearchParams(location.search).has('chasquido'))await ensayo();else if(!primera())di('inicio',{dura:2.6});prepara()
+ poner(0);baraja();await carga.cierra();J.listo=true;const ver=new URLSearchParams(location.search);if(ver.has('derrota'))return ensayoFin();if(ver.has('chasquido'))await ensayo();else if(!primera())di('inicio',{dura:2.6});prepara()
 }catch(e){console.error(e);carga.falla('No se pudo cargar el juego. Recarga la página.')}})();
-if(import.meta.env.DEV)window.__juego={pose,poner,planeta:()=>planeta,sube,ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta,get corte(){return corte},get baza(){return baza}};
+if(import.meta.env.DEV)window.__juego={pose,poner,planeta:()=>planeta,sube,fin,ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta,get corte(){return corte},get baza(){return baza}};
 requestAnimationFrame(bucle);
