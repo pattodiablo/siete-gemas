@@ -6,6 +6,7 @@ import '@fontsource/alegreya-sans/800.css';
 import './estilo.css';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {SON,cargaFx,conecta} from './efectos.js';
 // archivos de public/, con ruta relativa para que funcione en itch.io o en cualquier subcarpeta
 const A=import.meta.env.BASE_URL;
 const $=i=>document.getElementById(i),calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -309,12 +310,10 @@ const espera=s=>new Promise(r=>esperas.push({t:s,r}));
 const va=(o,a,d,{arco=0,e=facil,giro=0}={})=>{const p=o.position.clone(),q0=o.quaternion.clone(),s=o.scale.x;return anima(d,u=>{o.position.lerpVectors(p,a.p,u);o.position.z+=Math.sin(Math.PI*u)*arco;o.quaternion.slerpQuaternions(q0,a.q,u);if(giro)o.rotateZ(Math.sin(Math.PI*u)*giro);o.scale.setScalar(s+(a.s-s)*u)},e)};
 const pon=(o,a)=>{o.position.copy(a.p);o.quaternion.copy(a.q);o.scale.setScalar(a.s)};
 
-// ---------- sonido: efectos y una voz inventada, sin archivos
+// ---------- sonido: los efectos están en efectos.js; aquí, la salida de audio y las voces del ser
+cargaFx(A);
 let AC=null,sal,vozSal,son=true;try{son=localStorage.getItem('sg-son')!=='0'}catch{}
-function audio(){if(AC)return AC.state==='suspended'&&AC.resume();try{AC=new(window.AudioContext||webkitAudioContext);sal=AC.createGain();sal.gain.value=son?.8:0;const c=AC.createDynamicsCompressor();sal.connect(c).connect(AC.destination);vozSal=AC.createGain();vozSal.gain.value=son?1:0;vozSal.connect(c);cargaVoces();
- const d=AC.createDelay(),f=AC.createGain(),l=AC.createBiquadFilter();d.delayTime.value=.17;f.gain.value=.26;l.frequency.value=1500;sal.connect(d);d.connect(l).connect(f).connect(d);f.connect(c)}catch{AC=null}}
-function nota(f,d,{tipo='sine',v=.2,a=.005,f2=f,cuando=0}={}){if(!AC)return;const t=AC.currentTime+cuando,o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(sal);o.start(t);o.stop(t+d+.02)}
-function soplo(d,f,v=.25,f2=f,cuando=0){if(!AC)return;const t=AC.currentTime+cuando,n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**2;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();q.type='bandpass';q.Q.value=.8;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.value=v;s.buffer=b;s.connect(q).connect(g).connect(sal);s.start(t)}
+function audio(){if(AC)return AC.state==='suspended'&&AC.resume();try{AC=new(window.AudioContext||webkitAudioContext);sal=AC.createGain();sal.gain.value=son?.8:0;const c=AC.createDynamicsCompressor();sal.connect(c).connect(AC.destination);vozSal=AC.createGain();vozSal.gain.value=son?1:0;vozSal.connect(c);cargaVoces();conecta(AC,sal)}catch{AC=null}}
 // voces reales (CC0, "Goofy Sounds for Scary Monsters" de Christopher Hahn), procesadas para sonar a un solo ser
 const VOCES={risa:4,mofa:4,duda:4,dolor:4,panico:3,rabia:3,muerte:2,aburrido:2,sorbo:2},ARCH={},BUF={},ultima={};
 for(const k in VOCES)for(let i=1;i<=VOCES[k];i++)ARCH[k+i]=fetch(`${A}voz/${k+i}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
@@ -323,13 +322,6 @@ let voz=null;
 function suena(k){if(!AC)return false;const n=VOCES[k],op=[];for(let i=1;i<=n;i++)if(BUF[k+i]&&(n<2||ultima[k]!==i))op.push(i);if(!op.length)return false;
  const i=ultima[k]=azar(op),{b,e}=BUF[k+i],o=AC.createBufferSource(),g=AC.createGain(),v=.95+Math.random()*.1;if(voz){try{voz.g.gain.setTargetAtTime(0,AC.currentTime,.03);voz.o.stop(AC.currentTime+.15)}catch{}}
  o.buffer=b;o.playbackRate.value=v;g.gain.value=1.25;o.connect(g).connect(vozSal);o.start();voz={o,g,e,v,t:0};return true}
-const SON={toque(){nota(150,.12,{tipo:'triangle',v:.35,f2:70});soplo(.06,900,.2)},carta(){soplo(.2,1400,.3,3200)},vira(){soplo(.12,2600,.35,1200)},
- gema(k){const e=[0,2,4,7,9,12,14];const f=392*2**(e[k]/12);nota(f,.7,{v:.2});nota(f*2.01,.5,{v:.09,cuando:.03});nota(f*3,.3,{v:.05,cuando:.05})},
- mas(){nota(520,.14,{tipo:'triangle',v:.2});nota(780,.22,{tipo:'triangle',v:.2,cuando:.09})},vida(){nota(330,.3,{v:.22});nota(415,.3,{v:.2,cuando:.1});nota(495,.5,{v:.2,cuando:.2})},
- doble(){[392,587,784,1175].forEach((f,i)=>nota(f,.32,{tipo:'triangle',v:.17,cuando:i*.07}))},
- eclipse(){nota(98,1.6,{v:.4,f2:92});nota(147,1.3,{v:.16,f2:139});nota(233,1.1,{tipo:'triangle',v:.1,f2:220});soplo(1.1,1800,.35,160)},
- late(r){nota(62,.16,{v:.35+r*.4,f2:40});nota(56,.16,{v:.25+r*.3,f2:36,cuando:.16})},pierde(){soplo(.7,2200,.6,120);nota(180,.9,{tipo:'sawtooth',v:.22,f2:38});nota(127,.9,{tipo:'square',v:.1,f2:30})},
- carga(){nota(90,.7,{tipo:'sawtooth',v:.12,f2:520});soplo(.7,400,.25,3000)},impacto(){soplo(.45,500,.7,70);nota(120,.5,{v:.55,f2:32})},siete(){[0,4,7,12,16,19,24].forEach((n,i)=>nota(392*2**(n/12),1.1,{v:.13,cuando:i*.07}))}};
 const pintaSon=()=>$('son').classList.toggle('no',!son);pintaSon();
 $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.gain.value=son?1:0}pintaSon();try{localStorage.setItem('sg-son',son?'1':'0')}catch{}};
 
@@ -462,7 +454,7 @@ async function siete(){J.siete=true;pinta();SON.siete();ACC.siete();J.mano.forEa
 const TINTE=[0xffffff,0xffc9b0,0xb9e4ff,0xe2b8ff,0xffb0b8,0xc8ffd0];
 const callaVoz=(t=.25)=>{if(!voz)return;const x=voz;try{x.g.gain.setTargetAtTime(0,AC.currentTime,t/3);x.o.stop(AC.currentTime+t*2)}catch{}voz=null;ser.bocaM=0};
 async function sube(){di('derrota',{dura:3});ser.m.nod=.9;ser.m.lean=-.05;ser.golpe=.4;
- await espera(1.15);DISC.value.set(0x7fe9ff);nota(700,1.3,{v:.1,f2:120});soplo(1.3,3000,.22,300);
+ await espera(1.15);DISC.value.set(0x7fe9ff);SON.disuelve();
  let cae=0;await anima(1.25,u=>{DIS.value=u;if(u>cae){cae+=.07;chispas(px(230+Math.random()*300,120+u*520,-2),COL[5],4,1.5)}if(u>.62&&habla)calla();if(u>.7)callaVoz(.3)},u=>u);
  DIS.value=1;calla();callaVoz(.1);ser.boca=0;await espera(.35);
  J.nivel++;J.vidaMax=120+60*(J.nivel-1);J.vida=J.vidaMax;J.almas=Math.min(3,J.almas+1);if(J.nivel>J.mejor){J.mejor=J.nivel;try{localStorage.setItem('sg-mejor',J.mejor)}catch{}}
@@ -501,7 +493,6 @@ async function explica(){
 const mesaB=()=>ENC.ancho?{y:752,w:112,paso:36}:{y:795,w:128,paso:29};
 const enMesa=(j,dx=0,dy=0,rz=0)=>{const m=mesaB();return{p:px(378+dx,m.y+dy-j*1.3,-1+j*.014),q:Q(-.35,0,rz),s:m.w*kz(-1)}};
 const enMazo=j=>{const f=j/(NB-1)*5;return{p:mazoBase().add(V3(0,f*.03,f*.02)),q:Q(TILT,0,.16),s:MAZO.s}};
-const tic=()=>soplo(.035,2600+Math.random()*1600,.22);
 const enFila=(l,a,d,cada,o,ruido)=>Promise.all(l.map((c,i)=>espera(i*cada*prisa).then(()=>{ruido?.();return va(c,a(i),d*prisa,o)})));
 async function baraja3D(){
  baraja();prisa=1;di('baraja',{dura:1.4});
@@ -512,11 +503,11 @@ async function baraja3D(){
   const h=NB/2;SON.vira();ser.m.gx=v?-14:22;ser.m.gy=v?24:-24;
   await Promise.all(baza.map((c,j)=>va(c,j<h?enMesa(j,-105,0,.17):enMesa(j-h,105,0,-.17),.22*prisa,{arco:.2})));
   baza=baza.map((_,j)=>baza[(j>>1)+(j%2?h:0)]);
-  await enFila(baza,j=>enMesa(j),.17,.032,{arco:.35},tic);SON.toque()}
+  await enFila(baza,j=>enMesa(j),.17,.032,{arco:.35},SON.tic);SON.toque()}
  if(!calma){ // remolino: las cartas orbitan como una galaxia y vuelven al montón
-  soplo(1.1,300,.3,2600);nota(110,1.1,{tipo:'triangle',v:.14,f2:440});ser.m.gx=0;ser.m.gy=-40;ser.m.nod=-.35;
+  SON.remolino();ser.m.gx=0;ser.m.gy=-40;ser.m.nod=-.35;
   await anima(1.15*prisa,u=>{const r=Math.sin(Math.PI*u);baza.forEach((c,j)=>{const a=j/NB*Math.PI*2+u*Math.PI*3,e=enMesa(j,Math.cos(a)*235*r,Math.sin(a)*82*r,u*Math.PI*2);e.p.z+=Math.sin(a)*.5*r;e.s*=1-.22*r;pon(c,e);halo2(c,COL[j%7],r*.55);if(Math.random()<.05)chispas(e.p,COL[j%7],1,.6)})});
-  baza.forEach(c=>halo2(c,0xffc45a,0));SON.impacto();sacudida=.3}
+  baza.forEach(c=>halo2(c,0xffc45a,0));SON.impacto(.55);sacudida=.3}
  ser.m.gx=ser.m.gy=ser.m.nod=0}
 
 // el jugador elige el punto: las cartas se abren en abanico y se separan bajo su dedo
@@ -524,7 +515,7 @@ const hueco=c=>{const m=mesaB();return 378+(c-NB/2)*m.paso};
 const enAbanico=(j,c)=>{const m=mesaB(),n=(j-(NB-1)/2)/((NB-1)/2),d=j<c?c-1-j:j-c,cerca=Math.max(0,1-d/3);
  const a=enMesa(0,(j-(NB-1)/2)*m.paso+(j<c?-24:24),n*n*22-cerca*12,-n*.1+(j<c?1:-1)*cerca*.05);a.p.z+=j*.014;return a};
 function apunta(X){if(!corte)return;corte.suyo=true;const m=mesaB();ponCorte(Math.round((X-378)/m.paso+NB/2))}
-function ponCorte(c){c=Math.min(NB-1,Math.max(1,c));if(c===corte.c)return;corte.c=c;tic()}
+function ponCorte(c){c=Math.min(NB-1,Math.max(1,c));if(c===corte.c)return;corte.c=c;SON.tic()}
 function cortePaso(dt){
  // mientras no toque nada, el hueco pasea para invitarlo
  if(!corte.suyo&&!calma)corte.c=Math.round(NB/2+Math.sin((corte.t+=dt)*1.3)*5);

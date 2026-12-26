@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siete gemas: efectos</title>
+<!-- Para juzgar los efectos uno por uno con `npm run dev`: http://localhost:5173/herramientas/sonidos.html. No entra en el juego publicado. -->
+<style>body{margin:0;background:#120b1e;color:#f3e9d6;font:17px/1.45 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px 60px}h1{font-size:26px;margin:0 0 4px}p{margin:0 0 18px;color:#c3b6cf}
+.f{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #3a2b52}.f b{display:block}.f small{color:#b3a5c2;font-size:14px}
+button{font:inherit;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#e9b75a;color:#1a0f33;font-weight:700;cursor:pointer}button.a{background:#3b2a59;color:#e6dcf2;font-weight:500}button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #7fe9ff;outline-offset:2px}.g{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:460px){button{padding:0 11px}}</style>
+<main><h1>Efectos de sonido</h1><p>Toca “Ahora” para oír el efecto nuevo y “Antes” para compararlo con el anterior. Los que tienen varias versiones cambian un poco en cada toque.</p><div id="l"></div></main>
+<script type="module">
+import {SON,cargaFx,conecta} from '../src/efectos.js';
+cargaFx('/');let AC,sal,viejo;
+function audio(){if(AC)return AC.resume();AC=new(window.AudioContext||webkitAudioContext);const c=AC.createDynamicsCompressor();c.connect(AC.destination);sal=AC.createGain();sal.gain.value=.8;sal.connect(c);conecta(AC,sal);
+ viejo=AC.createGain();viejo.gain.value=.8;viejo.connect(c);const d=AC.createDelay(),f=AC.createGain(),l=AC.createBiquadFilter();d.delayTime.value=.17;f.gain.value=.26;l.frequency.value=1500;viejo.connect(d);d.connect(l).connect(f).connect(d);f.connect(c)}
+// los efectos anteriores, tal como estaban
+function nota(f,d,{tipo='sine',v=.2,a=.005,f2=f,cuando=0}={}){const t=AC.currentTime+cuando,o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(viejo);o.start(t);o.stop(t+d+.02)}
+function soplo(d,f,v=.25,f2=f,cuando=0){const t=AC.currentTime+cuando,n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**2;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();q.type='bandpass';q.Q.value=.8;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.value=v;s.buffer=b;s.connect(q).connect(g).connect(viejo);s.start(t)}
+const V={toque(){nota(150,.12,{tipo:'triangle',v:.35,f2:70});soplo(.06,900,.2)},carta(){soplo(.2,1400,.3,3200)},vira(){soplo(.12,2600,.35,1200)},tic(){soplo(.035,2600+Math.random()*1600,.22)},
+ gema(k){const f=392*2**([0,2,4,7,9,12,14][k]/12);nota(f,.7,{v:.2});nota(f*2.01,.5,{v:.09,cuando:.03});nota(f*3,.3,{v:.05,cuando:.05})},
+ mas(){nota(520,.14,{tipo:'triangle',v:.2});nota(780,.22,{tipo:'triangle',v:.2,cuando:.09})},vida(){nota(330,.3,{v:.22});nota(415,.3,{v:.2,cuando:.1});nota(495,.5,{v:.2,cuando:.2})},
+ doble(){[392,587,784,1175].forEach((f,i)=>nota(f,.32,{tipo:'triangle',v:.17,cuando:i*.07}))},
+ eclipse(){nota(98,1.6,{v:.4,f2:92});nota(147,1.3,{v:.16,f2:139});nota(233,1.1,{tipo:'triangle',v:.1,f2:220});soplo(1.1,1800,.35,160)},
+ late(r){nota(62,.16,{v:.35+r*.4,f2:40});nota(56,.16,{v:.25+r*.3,f2:36,cuando:.16})},pierde(){soplo(.7,2200,.6,120);nota(180,.9,{tipo:'sawtooth',v:.22,f2:38});nota(127,.9,{tipo:'square',v:.1,f2:30})},
+ carga(){nota(90,.7,{tipo:'sawtooth',v:.12,f2:520});soplo(.7,400,.25,3000)},impacto(){soplo(.45,500,.7,70);nota(120,.5,{v:.55,f2:32})},siete(){[0,4,7,12,16,19,24].forEach((n,i)=>nota(392*2**(n/12),1.1,{v:.13,cuando:i*.07}))},
+ disuelve(){nota(700,1.3,{v:.1,f2:120});soplo(1.3,3000,.22,300)},remolino(){soplo(1.1,300,.3,2600);nota(110,1.1,{tipo:'triangle',v:.14,f2:440})}};
+const L=[['pierde','Perder la ronda','cristal que se quiebra y un coro que se desploma'],['impacto','El golpe llega al ser','retumbe grave con escombros'],['carga','Cargar el ataque','energía que sube y sale disparada'],['siete','Siete gemas','arpa, coro y campanas'],['eclipse','Eclipse','gong enorme con coro oscuro'],['doble','Carta ×2','arpa que sube con cristal'],['mas','Carta +3','tres notas de arpa'],['vida','Corazón','arpa lenta y coro cálido'],['late','Latido de tensión','pum-pum de pecho'],['toque','Pedir carta','nudillo sobre madera'],['carta','Carta que se desliza','papel sobre paño'],['vira','Carta que se da vuelta','chasquido de cartón'],['tic','Barajar, carta por carta','roces cortos'],['remolino','Remolino del mazo','aleteo que se acelera'],['disuelve','El ser se deshace','ceniza y destellos que caen']];
+const l=document.getElementById('l'),bot=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>{audio();f()};return b};
+const fila=(t,s)=>{const d=document.createElement('div');d.className='f';d.innerHTML=`<div><b>${t}</b><small>${s}</small></div>`;l.append(d);return d};
+const seis=(f,n,ms)=>()=>{for(let i=0;i<n;i++)setTimeout(f,i*ms)};
+{const d=fila('Gemas','copas de cristal, una nota por gema');d.append(bot('Antes',()=>{for(let k=0;k<7;k++)setTimeout(()=>V.gema(k),k*420)},'a'),bot('Ahora',()=>{for(let k=0;k<7;k++)setTimeout(()=>SON.gema(k),k*420)}));const g=document.createElement('div');g.className='g';for(let k=0;k<7;k++)g.append(bot(k+1,()=>SON.gema(k),'a'));d.append(g)}
+for(const[k,t,s]of L){const d=fila(t,s),x=k==='tic'?f=>seis(f,14,36):k==='late'?f=>seis(()=>f(.4),2,560):f=>()=>f();d.append(bot('Antes',x(V[k]),'a'),bot('Ahora',x(SON[k])))}
+</script></html>

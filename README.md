@@ -47,9 +47,10 @@ El arte sale de los originales con `python3 herramientas/cargador.py`, que escri
 
 | Ruta | Contenido |
 | --- | --- |
-| `src/juego.js` | Todo el juego: mano, ser, cartas, sonido y reglas |
+| `src/juego.js` | Todo el juego: mano, ser, cartas, voces y reglas |
+| `src/efectos.js` | Carga y reproduce los efectos de sonido |
 | `src/estilo.css` | Botones, barra, globo de texto y pantalla final |
-| `public/` | Capas pintadas, modelo de la mano y voces |
+| `public/` | Capas pintadas, modelo de la mano, voces (`voz/`) y efectos (`fx/`) |
 | `herramientas/` | Scripts de Python que generaron el arte y las voces, con las imágenes originales |
 
 ## Qué tocar en `src/juego.js`
@@ -61,6 +62,11 @@ El arte sale de los originales con `python3 herramientas/cargador.py`, que escri
 
 - `ENC` y `encuadra()`: qué parte de la escena se ve según la pantalla.
 - `decorado()`: cuánto crecen el fondo y la mesa para cubrirla.
+
+## Efectos de sonido
+
+Se fabrican con `node herramientas/efectos.mjs` (necesita ffmpeg), que escribe `public/fx/`. Para rehacer solo algunos: `node herramientas/efectos.mjs gema pierde`.
+Para oírlos uno por uno y compararlos con los anteriores, corre el juego y abre `/herramientas/sonidos.html`.
 
 ## Pantallas
 
@@ -77,4 +83,5 @@ Teclado: espacio pide, Enter ataca. Al partir el mazo, las flechas mueven el cor
 ## Créditos
 
 - Voces: "Goofy Sounds for Scary Monsters", de Christopher Hahn (CC0), procesadas.
+- Efectos: hechos para este juego, sin grabaciones de terceros.
 - Letras: Grenze Gotisch y Alegreya Sans (SIL Open Font License).
