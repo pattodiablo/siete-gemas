@@ -187,7 +187,7 @@ function paso(dt){reloj+=dt;const t=reloj;
 const talla=()=>{const m=$('marco'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;encuadra(W,H);
  // tope de píxeles: a pantalla completa en un monitor grande no hace falta dibujar a doble resolución
  R.setPixelRatio(Math.min(devicePixelRatio,2,Math.max(1,Math.sqrt(4.5e6/(W*H)))));R.setSize(W,H,false);
- m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado();if(mesaL){if(ENC.ancho!==anchoPuesto)recoloca();botonesR()}};
+ m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado();if(mesaL&&ENC.ancho!==anchoPuesto)recoloca()};
 // ---------- escenario: cielo, islas, rocas y mesa se colocan según la ventana; ninguno se deforma
 let fondoL,mesaL,planeta,anchoPuesto=null,movido=false;const flotan=[];   // flotan: islas y rocas, con su propio vaivén
 // las capas del escenario se crean centradas en el origen: x, y es su centro en píxeles de la ilustración; k, su tamaño
@@ -308,18 +308,17 @@ const lugar=i=>{const[x,y]=ENC.ancho?[378+(i-3)*102,768]:FILA[i];return{p:px(x,y
 // cuantas más hay, más se juntan, para que la columna no llegue a los botones
 const lugarEx=i=>({p:px((ENC.ancho?790:662)+(i%2)*10,770+i*Math.min(56,(ENC.ancho?130:210)/Math.max(1,aparte().length-1)),-1.05+i*.03),q:Q(TILT,0,-.12+(i%2)*.07),s:82*kz(-1.05)});
 // cartas sin número: van en una columna a la derecha
-const aparte=()=>[...J.corazones,...J.dobles,...J.extra];
+const aparte=()=>[...J.dobles,...J.extra];
 const ordena=()=>Promise.all(aparte().map((o,i)=>va(o,lugarEx(i),.32,{arco:.25})));
-// corazones guardados: dos lugares fijos (bajo el mazo, o entre Atacar y la mano en horizontal), con un botón invisible encima de cada uno
+// corazones guardados: dos lugares fijos (bajo el mazo, o entre Atacar y la mano en horizontal)
 const lugarR=i=>{const[x,y]=xyR(i);return{p:px(x,y,-1.08),q:Q(TILT,0,.05-i*.1),s:86*kz(-1.08)}},xyR=i=>ENC.ancho?[163+i*98,900]:[92+i*8,884+i*88];
-const botonesR=()=>[...$('reserva').children].forEach((b,i)=>{const[x,y]=xyR(i);b.style.left=`calc(${x-ENC.x}*var(--u))`;b.style.top=`calc(${y-ENC.y}*var(--u))`});
 const mazoBase=()=>px(ENC.ancho?-40:96,ENC.ancho?790:784,-1.1),MAZO={p:mazoBase(),q:Q(TILT,Math.PI,.16),s:98*kz(-1.1)};
 // al pasar de vertical a horizontal cambian de sitio las ranuras, el mazo y las cartas ya jugadas
 const ranuras=[],ranurasR=[],pila=[],muestra=[];
 function recoloca(){anchoPuesto=ENC.ancho;movido=J.ocupado;const b=mazoBase();MAZO.p.copy(b).add(V3(0,.17,.14));
  ranuras.forEach((m,i)=>pon(m,lugar(i)));pila.forEach((m,i)=>m.position.copy(b).add(V3(0,i*.03,i*.02)));
  J.mano.forEach((o,i)=>pon(o,lugar(i)));aparte().forEach((o,i)=>pon(o,lugarEx(i)));muestra.forEach((o,i)=>pon(o,lugar(i)));
- ranurasR.forEach((m,i)=>pon(m,lugarR(i)));J.reserva.forEach((o,i)=>o&&pon(o,lugarR(i)));botonesR()}
+ ranurasR.forEach((m,i)=>pon(m,lugarR(i)));J.reserva.forEach((o,i)=>o&&pon(o,lugarR(i)))}
 const FRENTE={p:px(378,622,1.4),q:Q(-.06,Math.PI,.05),s:182*kz(1.4)};
 
 // ---------- animador: todo avanza con el reloj del juego
@@ -347,7 +346,7 @@ $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.ga
 
 // ---------- habla: globo, boca y sílabas al mismo tiempo
 let habla=null;const globo=$('globo'),pg_=globo.firstElementChild;
-const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',guardado:'duda',usado:'mofa',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
+const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',pregunta:'duda',lleno:'mofa',llenoAlma:'mofa',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
 function di(k,{dura=1.7}={}){const op=FR[k].filter(t=>FR[k].length<2||t!==dicho[k]),txt=dicho[k]=azar(op);const oye=suena(VOZ[k]);
  habla={txt,oye,i:0,t:0,dura:dura+txt.length*.028,fin:0};pg_.textContent=txt;globo.classList.add('si')}
 const calla=()=>{habla=null;ser.bocaM=0;globo.classList.remove('si')};
@@ -366,7 +365,7 @@ const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema
  pierde:['¡JA JA JA! ¡Repetida!','¡Ay, qué pena! …No.','Tu alma huele a principiante.','¡Eso fue hermoso! Para mí.'],
  dano:['¡Auch! ¡Mi cráneo bueno!','¡Eso dolió, insecto!','¡Llevo mil años con esta capucha!','Cosquillas… ¡AUCH!'],
  poquito:['¿Eso es todo? ¡Cobarde!','Me picó un mosquito.'],
- vida:['¿Un corazón? Qué cursi.','Bah. Una vida extra. Tramposo.'],guardado:['¿Te lo guardas? Qué avaro.','Escóndelo bien, mortal.'],usado:['¿Ya lo necesitas? Tiemblas.','Gástalo, gástalo…'],salva:['¡NO! ¡Ese corazón te salvó!','¡Trampa! ¡Trampa cósmica!'],mas:['Un regalito. No te acostumbres.','Más tres. Qué generoso soy.'],
+ vida:['¿Un corazón? Qué cursi.','Bah. Una vida extra. Tramposo.'],pregunta:['¿Gastas tu corazón… o te rindes?','Un corazón por tu ronda. ¿Trato?'],lleno:['No te cabe otro. ¡Qué lástima!'],llenoAlma:['No te cabe otro… llévate un alma.'],salva:['¡NO! ¡Ese corazón te salvó!','¡Trampa! ¡Trampa cósmica!'],mas:['Un regalito. No te acostumbres.','Más tres. Qué generoso soy.'],
  doble:['¿Todo por dos? ¡Qué descaro!','¡El doble! Eso me va a doler.'],eclipse:['¡Eclipse! Atacas con lo que llevas.','Se apagó tu cielo. Hasta aquí llegaste.'],calavera:['¡La Calavera! Perdiste de una sola.','¡JA! Mi carta favorita. Ronda perdida.'],
  tributo:['¿Para mí? Qué amable. ¡Más vida!','Tu tributo me fortalece, mortal.','¡Salud! Sabe a tu mala suerte.'],
  siete:['¡¿LAS SIETE?! ¡IMPOSIBLE!'],ocio:['¿Te dormiste, mortal?','Tengo toda la eternidad. ¿Tú?','La carta no muerde. Yo sí.'],
@@ -375,11 +374,12 @@ const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema
  sube:['Bien… ahora voy en serio.','Eso era el calentamiento.','¡Basta! ¡Segundo cráneo!']};
 
 // ---------- reglas
-const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],corazones:[],reserva:[null,null],ocupado:true,mejor:1,quieto:0,listo:false,venc:0,planetas:0};   // venc: victorias desde el último chasquido, aunque sean de partidas distintas
+const J={nivel:1,vidaMax:120,vida:120,almas:3,mazo:[],mano:[],extra:[],dobles:[],reserva:[null,null],ocupado:true,mejor:1,quieto:0,listo:false,venc:0,planetas:0};   // venc: victorias desde el último chasquido, aunque sean de partidas distintas
 try{J.mejor=+localStorage.getItem('sg-mejor')||1;J.venc=+localStorage.getItem('sg-venc')||0;J.planetas=+localStorage.getItem('sg-planetas')||0}catch{}
 const guardaPlaneta=()=>{try{localStorage.setItem('sg-venc',J.venc);localStorage.setItem('sg-planetas',J.planetas)}catch{}};
-function baraja(){const m=[];for(let n=1;n<=13;n++)for(let i=0;i<4;i++)m.push(n);for(let i=0;i<4;i++)m.push('mas');for(let i=0;i<3;i++)m.push('vida');for(let i=0;i<3;i++)m.push('doble','eclipse','tributo');m.push('calavera');for(let i=m.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[m[i],m[k]]=[m[k],m[i]]}J.mazo=m}
+function baraja(){const m=[];for(let n=1;n<=13;n++)for(let i=0;i<4;i++)m.push(n);for(let i=0;i<4;i++)m.push('mas');for(let i=0;i<2;i++)m.push('vida');for(let i=0;i<3;i++)m.push('doble','eclipse','tributo');m.push('calavera');for(let i=m.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[m[i],m[k]]=[m[k],m[i]]}J.mazo=m}
 const nums=()=>J.mano.map(c=>c.userData.tipo),suma=()=>nums().reduce((a,b)=>a+b,0)+J.extra.length*3,por2=()=>2**J.dobles.length,total=()=>suma()*Math.max(1,J.mano.length)*por2();
+const guardados=()=>J.reserva.filter(Boolean).length;
 const riesgo=()=>{const h=new Set(nums());return J.mazo.filter(c=>c==='calavera'||h.has(c)).length/Math.max(1,J.mazo.length)};
 const SVGA='<svg viewBox="0 0 34 40"><path d="M17 2C9 9 4 16 4 24a13 13 0 0 0 26 0C30 16 25 9 17 2z" fill="#49d9e8" stroke="#0b0812" stroke-width="3"/><path d="M17 14c-4 4-6 8-6 12a6 6 0 0 0 12 0c0-4-2-8-6-12z" fill="#e8fdff"/></svg>';
 $('almas').innerHTML=SVGA.repeat(3);
@@ -394,8 +394,7 @@ function pinta(){fases();[...$('almas').children].forEach((s,i)=>s.classList.tog
  const r=riesgo(),n=J.mano.length,x=por2()*(J.siete?2:1),d=total()*(J.siete?2:1),lleno=d>0&&d>=J.vida,G=$('guardar');
  // el botón es un medidor: se llena según la vida que le queda al ser; lleno quiere decir que el golpe lo derrota
  $('poder').textContent=d;[...$('gemas').children].forEach((g,i)=>g.classList.toggle('si',i<n));G.style.setProperty('--carga',Math.min(1,d/Math.max(1,J.vida)));G.classList.toggle('con',d>0);G.classList.toggle('lleno',lleno);
- G.setAttribute('aria-label',`Atacar: ${n?`${suma()} por ${gemasTxt(n)}${x>1?` por ${x}`:''}, `:''}${d} de daño${lleno?', lo derrotas':''}`);$('riesgo').textContent=J.corazones.length?'te protege el ♥':'';
- [...$('reserva').children].forEach((b,i)=>{b.hidden=!J.reserva[i];b.disabled=J.ocupado});
+ G.setAttribute('aria-label',`Atacar: ${n?`${suma()} por ${gemasTxt(n)}${x>1?` por ${x}`:''}, `:''}${d} de daño${lleno?', lo derrotas':''}`);{const n=guardados();$('riesgo').textContent=n?`tienes ${n} ♥`:''}
  $('pedir').disabled=J.ocupado;G.disabled=J.ocupado||!total();
  J.r=r;ser.ojoM=.1+Math.min(.5,n?r*1.3:0)}
 // al encenderse la gema k, su multiplicador sale de ella y vuela hasta su lugar en el botón Atacar
@@ -417,7 +416,7 @@ async function pedir(){
  const tipo=J.mazo.pop(),c=nuevaCarta(tipo);pon(c,MAZO);SON.carta();ser.m.gx=26;ser.m.gy=-26;ser.m.giro=0;
  await va(c,FRENTE,.42,{arco:1.2,e:sale});ser.m.gx=ser.m.gy=0;ser.m.lean=0;
  // suspenso: más riesgo, más largo
- if(r>.1&&!J.corazones.length){ser.m.nod=.5;const lat=r>.3?2:1;for(let i=0;i<lat;i++){SON.late(r);halo2(c,0xff5a4a,.35+r);const p=c.position.clone();await anima(.3+r*.35,u=>{c.position.copy(p);if(!calma)c.position.x+=Math.sin(u*40)*.03*(r*2);c.scale.setScalar(FRENTE.s*(1+.06*Math.sin(Math.PI*u)))})}}
+ if(r>.1){ser.m.nod=.5;const lat=r>.3?2:1;for(let i=0;i<lat;i++){SON.late(r);halo2(c,0xff5a4a,.35+r);const p=c.position.clone();await anima(.3+r*.35,u=>{c.position.copy(p);if(!calma)c.position.x+=Math.sin(u*40)*.03*(r*2);c.scale.setScalar(FRENTE.s*(1+.06*Math.sin(Math.PI*u)))})}}
  await voltea(c);
  ser.m.nod=0;const rep=typeof tipo==='number'&&J.mano.find(o=>o.userData.tipo===tipo);
  halo2(c,rep?0xff2030:tipo==='eclipse'?0xfff0d0:tipo==='tributo'?0x3fffe0:tipo==='calavera'?0xb04dff:tipo==='doble'?0xffa030:tipo==='mas'?0x5dff8a:tipo==='vida'?0xff6a86:0xffc45a,1);
@@ -432,16 +431,20 @@ async function pedir(){
   if(k===0||Math.random()<.62)di(k<2?'poco':k<4?'medio':'mucho')}
  if(tipo!=='vida')halo2(c,0xffc45a,0);libre()}
 
-// Corazón: el jugador elige si lo usa en esta ronda o lo guarda. El guardado no se pierde al atacar ni al caer,
-// pero solo protege después de tocarlo. Con los dos lugares llenos va directo a la mesa
+// Corazón: se guarda solo y no se pierde al atacar ni al caer. Si los dos lugares están llenos, devuelve un alma
 async function corazon(c){
- SON.vida();di('vida');const i=J.reserva.indexOf(null);
- if(i>=0&&await elige()){J.reserva[i]=c;SON.carta();di('guardado');await va(c,lugarR(i),.42,{arco:.5});halo2(c,0xff6a86,.35);return}
- J.corazones.push(c);SON.carta();await ordena();halo2(c,0xffc45a,0)}
-const elige=()=>new Promise(r=>{const M=$('marco'),fin=v=>()=>{audio();boton();luego=null;$('luego').hidden=true;M.classList.remove('eligiendo');SON.toque();r(v)};
- M.classList.add('eligiendo');boton('Usar',fin(false));$('sigue').innerHTML='Usar<small>en esta ronda</small>';luego=fin(true);$('luego').hidden=false});
-async function usaGuardado(i){const c=J.reserva[i];if(J.ocupado||!c)return;J.ocupado=true;audio();calla();J.reserva[i]=null;J.corazones.push(c);pinta();
- SON.vida();chispas(c.position.clone(),COL[0],14,2);di('usado',{dura:.9});await ordena();halo2(c,0xffc45a,0);libre()}
+ SON.vida();const i=J.reserva.indexOf(null);
+ if(i>=0){J.reserva[i]=c;di('vida');SON.carta();await va(c,lugarR(i),.42,{arco:.5});halo2(c,0xff6a86,.35);return}
+ const falta=J.almas<3;di(falta?'llenoAlma':'lleno');await espera(.5);chispas(c.position.clone(),COL[falta?5:0],22,2.6);
+ const s=c.scale.x;await anima(.3,u=>c.scale.setScalar(s*(1-u)+.001));quita(c);if(falta){J.almas++;pinta()}}
+// se detiene hasta que el jugador responda; true es el botón dorado
+const elige=(si,siNota,no,noNota)=>new Promise(r=>{const M=$('marco'),fin=v=>()=>{audio();boton();luego=null;$('luego').hidden=true;M.classList.remove('eligiendo');SON.toque();calla();r(v)};
+ M.classList.add('eligiendo');boton(si,fin(true));$('sigue').innerHTML=`${si}<small>${siNota}</small>`;luego=fin(false);$('luego').innerHTML=`${no}<small>${noNota}</small>`;$('luego').hidden=false});
+// hace falta un corazón: el que se gastaría late y el juego pregunta
+async function preguntaCorazon(){const h=J.reserva.findLast(Boolean);if(!h)return null;
+ halo2(h,0xff6a86,1);SON.late(.6);ser.m.nod=.4;await espera(.35);di('pregunta',{dura:99});
+ const si=await elige('Usar ♥','sigues en la ronda','No usar',J.almas>1?'pierdes la ronda':'pierdes la partida');ser.m.nod=0;halo2(h,0xff6a86,.35);
+ if(!si)return null;J.reserva[J.reserva.indexOf(h)]=null;return h}
 
 // Tributo: el ser se bebe la carta y gana vida, incluso por encima de su máximo. No ocupa lugar y la ronda sigue
 const TRIBUTO=.15;
@@ -455,19 +458,20 @@ async function tributa(c){
 // Eclipse: obliga a atacar con el poder que haya. Sin poder, la ronda termina sin golpe y sin perder un alma
 async function eclipsa(c){
  SON.eclipse();flash('#fff0d0',.4);chispas(c.position.clone(),COL[6],26,3);const hay=[...J.mano,...aparte()];hay.forEach(o=>halo2(o,0xfff0d0,1));di('eclipse',{dura:.9});
- await espera(1.35);const lista=total()?[c]:[c,...hay];if(!total()){J.dobles=[];J.corazones=[]}
+ await espera(1.35);const lista=total()?[c]:[c,...hay];if(!total()){J.dobles=[]}
  await Promise.all(lista.map(o=>{const s=o.scale.x;return anima(.25,u=>o.scale.setScalar(s*(1-u)+.001)).then(()=>quita(o))}));
  if(total())return descarga(1);libre()}
 
 // número repetido (rep es la carta que ya estaba) o Calavera (sin rep)
 async function pierde(c,rep){
  if(rep)halo2(rep,0xff2030,1);
- if(J.corazones.length){SON.vida();const h=J.corazones.pop();halo2(h,0xff6a86,1);await va(h,{p:FRENTE.p.clone().add(V3(.25,-.2,.3)),q:Q(0,0,.2),s:FRENTE.s*.8},.4,{arco:.8});SON.impacto();flash('#ff8aa0',.4);chispas(c.position.clone(),COL[0],30,3.4);
+ const h=await preguntaCorazon();
+ if(h){SON.vida();halo2(h,0xff6a86,1);await va(h,{p:FRENTE.p.clone().add(V3(.25,-.2,.3)),q:Q(0,0,.2),s:FRENTE.s*.8},.4,{arco:.8});SON.impacto();flash('#ff8aa0',.4);chispas(c.position.clone(),COL[0],30,3.4);
   const a=c.scale.x,b=h.scale.x;await anima(.28,u=>{c.scale.setScalar(a*(1-u)+.001);h.scale.setScalar(b*(1-u)+.001);c.rotateZ(.2);h.rotateZ(-.2)});quita(c);quita(h);if(rep)halo2(rep,0xffc45a,0);ordena();di('salva');ser.golpe=.4;return libre()}
  if(rep){SON.pierde();ACC.repetida()}else{SON.pierde();ACC.repetida('#8a2be2',COL[4]);[...J.mano,...aparte()].forEach(o=>halo2(o,0xb04dff,1))}
  ser.m.lean=.05;ser.m.nod=-.6;ser.ojoM=.95;J.almas--;pinta();ser.ojoM=.95;
  await espera(.85);di(rep?'pierde':'calavera',{dura:1});
- const todas=[c,...J.mano,...aparte()];J.mano=[];J.extra=[];J.dobles=[];J.corazones=[];
+ const todas=[c,...J.mano,...aparte()];J.mano=[];J.extra=[];J.dobles=[];
  await espera(.2);
  await Promise.all(todas.map((o,i)=>{const p=o.position.clone(),v=V3((Math.random()-.5)*3,1.5+Math.random()*2,1+Math.random()),g=(Math.random()-.5)*.3,s=o.scale.x;return espera(i*.03).then(()=>anima(.85,u=>{o.position.set(p.x+v.x*u,p.y+v.y*u-9*u*u,p.z+v.z*u);o.rotateZ(g);o.rotateX(g*.6);o.scale.setScalar(s*(1-.3*u))},u=>u))}));todas.forEach(quita);
  await espera(.5);ser.m.lean=0;ser.m.nod=0;
@@ -477,7 +481,7 @@ async function pierde(c,rep){
 async function descarga(mult){
  const n=J.mano.length,poder=total()*mult,or=[];for(let i=0;i<n;i++)or.push([pos(i),COL[i]]);if(!or.length)or.push([punta(),COL[2]]);
  SON.carga();if(mult===1){ACC.guardar();await espera(.62)}else{ACC.guardar();await espera(.62)}
- const todas=[...J.mano,...aparte()];J.siete=false;J.mano=[];J.extra=[];J.dobles=[];J.corazones=[];
+ const todas=[...J.mano,...aparte()];J.siete=false;J.mano=[];J.extra=[];J.dobles=[];
  todas.forEach(o=>{const s=o.scale.x,p=o.position.clone();halo2(o,0x9ff0ff,1);anima(.4,u=>{o.scale.setScalar(s*(1-u)+.001);o.position.set(p.x,p.y+u*.6,p.z)}).then(()=>quita(o))});
  const cabeza=px(378,330,-2.5);
  await Promise.all(or.map(([p,c],i)=>{const s=sprite(halo,{...ADD,color:c,depthTest:false}),lado=(i%2?1:-1)*(1+Math.random()*1.6);s.scale.setScalar(1.1);return espera(i*.05).then(()=>anima(.42,u=>{s.position.lerpVectors(p,cabeza,u);s.position.x+=Math.sin(Math.PI*u)*lado;if(Math.random()<.7)chispas(s.position,c,1,.5)},u=>u*u)).then(()=>{S.remove(s);ser.golpe=Math.min(1.3,ser.golpe+.35);chispas(cabeza,c,8,3)})}));
@@ -524,7 +528,7 @@ function nueva(){if(!$('fin').classList.contains('si'))return;derrota.entera();i
 
 // ---------- antes de jugar: explicación (solo la primera vez), barajado y corte del mazo
 const NB=18;                                  // cartas que se ven al barajar; el mazo de verdad es J.mazo
-let baza=[],corte=null,fase=null,luego=null,prisa=1;     // fase: qué hace el botón dorado en este momento; luego, el de la izquierda (guardar un corazón)
+let baza=[],corte=null,fase=null,luego=null,prisa=1;     // fase: qué hace el botón dorado en este momento; luego, el de la izquierda
 const boton=(txt,f)=>{fase=f;const b=$('sigue');b.hidden=!f;if(f)b.textContent=txt};
 const pulsa=txt=>new Promise(r=>boton(txt,()=>{audio();boton();r()}));
 const primera=()=>{try{return!localStorage.getItem('sg-visto')}catch{return false}};
@@ -600,14 +604,12 @@ async function parte(){
  M.addEventListener('pointermove',e=>{const p=corte&&zona(e);if(p)apunta(p.x)});
  M.addEventListener('pointerup',e=>{if(corte&&baja===corte&&zona(e))fase?.();baja=null})}
 $('sigue').onclick=e=>fase?.(e);
-$('luego').onclick=()=>luego?.();[...$('reserva').children].forEach((b,i)=>b.onclick=()=>{b.blur();usaGuardado(i)});
+$('luego').onclick=()=>luego?.();
 $('pedir').onclick=pedir;$('guardar').onclick=guardar;$('otra').onclick=nueva;
 addEventListener('keydown',e=>{
  if(corte&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();corte.suyo=true;ponCorte(corte.c+(e.code==='ArrowLeft'?-1:1));return}
  if(e.repeat)return;if(!fase&&tocaEn&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();return tocaEn()}
- if(e.code==='Space'&&document.activeElement?.closest('#reserva,#luego'))return;
- if(luego&&document.activeElement?.tagName!=='BUTTON'&&/^(Enter|Arrow(Left|Right))$/.test(e.code)){e.preventDefault();return e.code==='ArrowRight'?fase():luego()}
- if(e.code==='KeyC'&&!fase)return usaGuardado(J.reserva[0]?0:1);
+ if(luego&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();return e.code==='ArrowRight'?fase():luego()}
  if(fase){if((e.code==='Space'||e.code==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();fase()}return}
  if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$('fin').classList.contains('si')?nueva():pedir()}if(e.code==='Enter'||e.code==='ArrowLeft'){if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();guardar()}});
 

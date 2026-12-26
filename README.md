@@ -24,9 +24,7 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 - Eclipse: te obliga a atacar con el golpe que lleves. Si aún no llevas nada, la ronda termina sin golpe y sin perder un alma.
 - Calavera: hay una sola en el mazo. Pierdes la ronda y un alma al instante, aunque sea la primera carta.
 - Tributo: el ser gana un 15 % de su vida máxima, aunque la tenga llena. No ocupa lugar ni enciende gema, y la ronda sigue.
-- El corazón te salva de una carta repetida o de la Calavera. Al salir, el jugador elige:
-  - **Usar:** protege en esta ronda y se pierde al terminarla.
-  - **Guardar:** queda en uno de los dos lugares de la mesa y no se pierde al atacar, caer ni subir de nivel. Solo protege después de tocarlo ("Usar"). Con los dos lugares llenos, el corazón siguiente va directo a la mesa.
+- Corazón: se guarda solo en uno de los dos lugares de la mesa y no se pierde entre rondas. Cuando sale una carta repetida o la Calavera, el juego pregunta si usarlo. Si el jugador no lo usa, pierde la ronda y lo conserva. Si no cabe otro, devuelve un alma; con las tres almas, no hace nada.
 - Siete gemas: golpe doble.
 - Chasquido final: cada 5 victorias el jugador puede destruir el planeta del fondo.
 
@@ -35,7 +33,7 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 Las victorias se acumulan entre partidas (`sg-venc` en `localStorage`) y las grietas del planeta se encienden a medida que se acerca el momento.
 Debajo de la barra de vida, cinco círculos muestran cuántas llevas y el icono del planeta marca la meta (`fases()` en `src/juego.js`).
 Al vencer al ser por quinta vez, el planeta viene al centro y un aro se cierra sobre él. Hay que chasquear cuando el aro toca el borde, con tres intentos.
-Si lo destruye, el jugador recupera todas las almas, recibe un corazón para usar o guardar y aparece un planeta de otro color. Si no, vuelve a intentarlo cinco victorias después.
+Si lo destruye, el jugador recupera todas las almas, recibe un corazón y aparece un planeta de otro color. Si no, vuelve a intentarlo cinco victorias después.
 
 Para verlo sin ganar, abre el juego con `?chasquido` al final de la dirección, por ejemplo http://localhost:5173/?chasquido. No da premio ni gasta victorias.
 En `src/chasquido.js`, `TEXTOS`, `GESTO` y `REGLA` cambian las palabras, la pose de la mano y la dificultad sin tocar lo demás.
@@ -49,7 +47,7 @@ Para verlo sin perder, abre el juego con `?derrota`, por ejemplo http://localhos
 
 ## El mazo
 
-69 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 3 corazones, 3 Eclipse, 3 Tributo y 1 Calavera.
+68 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 2 corazones, 3 Eclipse, 3 Tributo y 1 Calavera.
 Si cambias `baraja()`, prueba antes las cantidades con `python3 herramientas/equilibrio.py`.
 
 ## Antes de cada partida
@@ -105,7 +103,7 @@ El juego llena todo el espacio que le den y se reacomoda solo al girar el celula
 Todo usa las coordenadas de la ilustración de 756 × 1344. Al girar cambia la ventana, y `recoloca()` mueve las cartas y el mazo.
 Medidas de Poki (16:9) para probar: 640 × 360, 836 × 470 y 1031 × 580. [Requisitos](https://developers.poki.com/guide/requirements-quality).
 
-Teclado: espacio pide, Enter ataca. Con un corazón, espacio lo usa y Enter lo guarda; la C usa uno guardado. Al partir el mazo, las flechas mueven el corte y espacio lo confirma.
+Teclado: espacio pide, Enter ataca. Cuando pregunta por el corazón, espacio, Enter o la flecha derecha lo usan y la izquierda no. Al partir el mazo, las flechas mueven el corte y espacio lo confirma.
 
 ## Créditos
 
