@@ -18,7 +18,7 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 ## Reglas
 
 - Pedir: cada número nuevo enciende una gema. Si se repite, pierdes la ronda y un alma.
-- Atacar: el golpe es la suma de tus cartas × tus gemas. Si el ser sobrevive, se cura un 25 %. Al encenderse cada gema, su multiplicador (×1, ×2…) sale de ella y vuela a la cuenta del botón.
+- Atacar: el golpe es la suma de tus cartas × tus gemas. Si el ser sobrevive, se cura un 25 %. Al encenderse cada gema, su multiplicador (×1, ×2…) sale de ella y vuela al botón. El botón es un medidor: muestra las gemas y el daño, y se llena según la vida que le queda al ser. Lleno significa que el golpe lo derrota.
 - +3 suma al golpe antes de multiplicar.
 - ×2 duplica el golpe completo. Varios se acumulan: dos hacen ×4.
 - Eclipse: te obliga a atacar con el golpe que lleves. Si aún no llevas nada, la ronda termina sin golpe y sin perder un alma.

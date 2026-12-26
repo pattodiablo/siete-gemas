@@ -370,15 +370,18 @@ const riesgo=()=>{const h=new Set(nums());return J.mazo.filter(c=>c==='calavera'
 const SVGA='<svg viewBox="0 0 34 40"><path d="M17 2C9 9 4 16 4 24a13 13 0 0 0 26 0C30 16 25 9 17 2z" fill="#49d9e8" stroke="#0b0812" stroke-width="3"/><path d="M17 14c-4 4-6 8-6 12a6 6 0 0 0 12 0c0-4-2-8-6-12z" fill="#e8fdff"/></svg>';
 $('almas').innerHTML=SVGA.repeat(3);
 const gemasTxt=n=>n===1?'1 gema':n+' gemas',GEMA=i=>`<svg class="gema" viewBox="0 0 24 32"><path d="M12 2l9 9v11l-9 8-9-8V11z" fill="#${COL[i].getHexString()}" stroke="#0b0812" stroke-width="2.5"/><path d="M12 6l-5 6v8l5-4z" fill="#fff" opacity=".6"/></svg>`;
+$('gemas').innerHTML=COL.map((_,i)=>GEMA(i)).join('');
 function pinta(){[...$('almas').children].forEach((s,i)=>s.classList.toggle('no',i>=J.almas));$('almas').setAttribute('aria-label',`Te quedan ${J.almas} almas`);
  const v=Math.max(0,J.vida)/J.vidaMax;$('barra').style.transform=$('golpe').style.transform=`scaleX(${v})`;$('cuanto').textContent=`Nivel ${J.nivel} · ${Math.max(0,J.vida)}`;
- const r=riesgo(),n=J.mano.length,x=por2()*(J.siete?2:1),d=total()*(J.siete?2:1);$('poder').innerHTML=(n?`${suma()} × ${n}${GEMA(n-1)}${x>1?' × '+x:''}<br>= `:'')+`${d} de daño`;
- $('guardar').setAttribute('aria-label',`Atacar: ${n?`${suma()} por ${gemasTxt(n)}${x>1?` por ${x}`:''}, `:''}${d} de daño`);$('riesgo').textContent=J.corazones.length?'te protege el ♥':'';
- $('pedir').disabled=J.ocupado;$('guardar').disabled=J.ocupado||!total();
+ const r=riesgo(),n=J.mano.length,x=por2()*(J.siete?2:1),d=total()*(J.siete?2:1),lleno=d>0&&d>=J.vida,G=$('guardar');
+ // el botón es un medidor: se llena según la vida que le queda al ser; lleno quiere decir que el golpe lo derrota
+ $('poder').textContent=d;[...$('gemas').children].forEach((g,i)=>g.classList.toggle('si',i<n));G.style.setProperty('--carga',Math.min(1,d/Math.max(1,J.vida)));G.classList.toggle('con',d>0);G.classList.toggle('lleno',lleno);
+ G.setAttribute('aria-label',`Atacar: ${n?`${suma()} por ${gemasTxt(n)}${x>1?` por ${x}`:''}, `:''}${d} de daño${lleno?', lo derrotas':''}`);$('riesgo').textContent=J.corazones.length?'te protege el ♥':'';
+ $('pedir').disabled=J.ocupado;G.disabled=J.ocupado||!total();
  J.r=r;ser.ojoM=.1+Math.min(.5,n?r*1.3:0)}
-// al encenderse la gema k, su multiplicador sale de ella y vuela hasta la cuenta del botón Atacar
+// al encenderse la gema k, su multiplicador sale de ella y vuela hasta su lugar en el botón Atacar
 function multiplica(k){
- const e=$('porgema'),m=$('marco').getBoundingClientRect(),b=$('poder').getBoundingClientRect(),p=pos(k).project(cam),x=(p.x+1)/2*m.width,y=(1-p.y)/2*m.height;
+ const e=$('porgema'),m=$('marco').getBoundingClientRect(),b=$('gemas').children[k].getBoundingClientRect(),p=pos(k).project(cam),x=(p.x+1)/2*m.width,y=(1-p.y)/2*m.height;
  e.innerHTML=`<b>×${k+1}</b><span>${gemasTxt(k+1)}</span>`;e.style.cssText=`left:${x}px;top:${y}px;--c:#${COL[k].getHexString()};--dx:${b.width?b.left+b.width/2-m.left-x:0}px;--dy:${b.width?b.top+b.height/2-m.top-y:0}px`;
  for(const[o,c]of[[e,'si'],[$('poder'),'sumando']]){o.classList.remove(c);void o.offsetWidth;o.classList.add(c)}}
 const cifra=(t,v)=>{const c=$('cifra');c.textContent=t;c.classList.toggle('cura',!!v);c.classList.remove('si');void c.offsetWidth;c.classList.add('si')};
