@@ -34,6 +34,19 @@ Necesitas Node 20.19 o más nuevo.
 - `vidaMax`: la vida del ser. Aparece en `J`, `sube()` y `nueva()`.
 - `ACC`: animaciones de la mano.
 
+- `ENC` y `encuadra()`: qué parte de la escena se ve según la pantalla.
+- `decorado()`: cuánto crecen el fondo y la mesa para cubrirla.
+
+## Pantallas
+
+El juego llena todo el espacio que le den y se reacomoda solo al girar el celular o cambiar la ventana.
+
+- Vertical: la escena completa, con la mano al centro y un botón a cada lado.
+- Horizontal (ancho mayor que 1,1 veces el alto): la mano a la izquierda y los botones a la derecha.
+
+Las cartas y animaciones usan las mismas coordenadas en ambos casos, las de la ilustración de 756 × 1344. Lo que cambia es la ventana.
+Medidas de Poki (16:9) para probar: 640 × 360, 836 × 470 y 1031 × 580. [Requisitos](https://developers.poki.com/guide/requirements-quality).
+
 Teclado: espacio pide, Enter guarda.
 
 ## Créditos

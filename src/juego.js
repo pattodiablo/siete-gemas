@@ -11,8 +11,20 @@ const A=import.meta.env.BASE_URL;
 const $=i=>document.getElementById(i),calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL=[0xff2a48,0x3f8cff,0x2fe06a,0xff6410,0xb04dff,0x5fe6ff,0xffe04a].map(c=>new T.Color(c));
 const R=new T.WebGLRenderer({canvas:$('c'),alpha:true,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.NoToneMapping;
+R.toneMapping=T.NoToneMapping;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(30,756/1344,.1,60);cam.position.z=5/Math.tan(Math.PI/12);
+
+// ---------- encuadre: qué trozo de la ilustración (en sus píxeles) se ve en esta pantalla
+// El mundo no cambia nunca: solo se mueve la ventana. Vertical muestra la escena entera; horizontal recorta
+// al ser y la mesa, y pasa la mano a la izquierda y los botones a la derecha.
+const ENC={x:0,y:0,w:756,h:1344,ancho:false,mano:{x:0,y:0,s:.9}};
+function encuadra(W,H){
+ const a=W/H,E=ENC;E.ancho=a>1.1;
+ if(E.ancho){E.h=Math.max(950,1404/a);E.w=E.h*a;E.y=1010+(E.h-950)*.3-E.h}
+ else{E.w=Math.max(720,1344*a);E.h=E.w/a;E.y=1344-E.h}   // en móviles alargados crece el cielo
+ E.x=378-E.w/2;
+ E.mano=E.ancho?{x:(Math.max(-250,(E.x+47)/2)-360)/134.4,y:(1344-E.y-E.h)/134.4,s:.8}:{x:0,y:0,s:.9};
+ cam.setViewOffset(756,1344,E.x,E.y,E.w,E.h)}
 
 // ---------- luz: sol lateral con sombras para dar volumen, y bordes turquesa y violeta
 const dir=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);S.add(l)};
@@ -129,8 +141,8 @@ function paso(dt){reloj+=dt;const t=reloj;
  gx+=(tx-gx)*Math.min(1,dt*14);gy+=(ty-gy)*Math.min(1,dt*14);
  sacudida*=Math.exp(-dt*4);const viva=calma?.25:1,ner=viva*Math.max(0,luces-3)/4*(luces<7?1:.25),sk=calma?0:sacudida;
  const res=Math.sin(t*1.5)*viva,tem=k=>ner*.035*Math.sin(t*31+k*2.3)*(.6+.4*Math.sin(t*5+k));
- mano.scale.setScalar(.9);
- mano.position.set(act.x+Math.sin(t*47)*.05*sk,-.42+act.y+res*.03+Math.sin(t*53)*.05*sk,act.z);
+ const EM=ENC.mano;mano.scale.setScalar(EM.s);sol.position.x=EM.x-4.5;sol.position.y=EM.y+4.5;sol.target.position.set(EM.x,EM.y-3.2,0);
+ mano.position.set(EM.x+act.x+Math.sin(t*47)*.05*sk,EM.y-.42+act.y+res*.03+Math.sin(t*53)*.05*sk,act.z);
  mano.rotation.set(gx+res*.01,gy+act.ry+Math.sin(t*.7)*.11*viva,act.rz+Math.sin(t*41)*.03*sk+tem(9)*.3);
  E.set(act.rx+res*.02,0,0);muneca.quaternion.copy(muneca.userData.b).multiply(qq.setFromEuler(E));
  ['i','m','a','n'].forEach((k,f)=>{const c=act[k]+(.03+.03*Math.sin(t*1.5-F[f]*.5))*(viva*(1-Math.min(1,Math.abs(act[k]))))+tem(f);
@@ -157,11 +169,21 @@ function paso(dt){reloj+=dt;const t=reloj;
  const o=onda.userData;if(o.t>0){if(o.t===1){onda.position.copy(punta());onda.position.y+=.06};o.t-=dt*2.2;onda.scale.set((1-o.t)*1.5+.1,((1-o.t)*1.5+.1)*.34,1);onda.material.opacity=Math.max(0,o.t)*.9}
  for(let i=0;i<NP;i++){const p=pv[i];p.t=Math.max(0,p.t-dt*1.25);p.v.y-=dt*1.6;pp[i*3]+=p.v.x*dt;pp[i*3+1]+=p.v.y*dt;pp[i*3+2]+=p.v.z*dt;pc[i*3]=p.c.r*p.t;pc[i*3+1]=p.c.g*p.t;pc[i*3+2]=p.c.b*p.t}
  pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true;
- sombra.position.x=.4+act.x;sombra.position.y=-3.6+act.y*.6;sombra.scale.set(4.2,5.4-act.m*1.6,1);
+ sombra.position.x=EM.x+.4+act.x;sombra.position.y=EM.y-3.6+act.y*.6;sombra.scale.set(4.2,5.4-act.m*1.6,1);
  fl*=Math.exp(-dt*4.5);$('flash').style.opacity=fl;
  juegoPaso(dt);R.render(S,cam)}
-const talla=()=>{const m=$('marco');R.setSize(m.clientWidth,m.clientHeight,false);m.style.setProperty('--u',m.clientWidth/756+'px')};
-const obsM=new ResizeObserver(talla);obsM.observe($('marco'));talla();
+const talla=()=>{const m=$('marco'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;encuadra(W,H);
+ // tope de píxeles: a pantalla completa en un monitor grande no hace falta dibujar a doble resolución
+ R.setPixelRatio(Math.min(devicePixelRatio,2,Math.max(1,Math.sqrt(4.5e6/(W*H)))));R.setSize(W,H,false);
+ m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado()};
+// el fondo y la mesa crecen hasta cubrir la ventana; el resto de capas no cambia de tamaño
+let fondoL,mesaL;
+function decorado(){if(!fondoL)return;const E=ENC,x=E.w/2,
+  estira=(m,cx,cy,sx,sy)=>{const c=px(cx,cy,m.userData.z);m.scale.set(sx,sy,1);m.position.set(c.x*(1-sx),c.y*(1-sy),0)};
+ const s=Math.max(1,(x+60)/423,(700-E.y+60)/760);estira(fondoL,378,E.ancho?206:700,s,s);
+ const k=Math.max(1,(x+19)/397);estira(mesaL,378,670,k,Math.min(k,1.7))}
+const obsM=new ResizeObserver(talla);obsM.observe($('marco'));
+talla();
 let ant=0;function bucle(ms){if(!(import.meta.env.DEV&&window.__parar)){requestAnimationFrame(bucle);const dt=Math.min(.05,(ms-ant)/1000);ant=ms;if(listo)paso(dt)}}
 
 // =====================================================================
@@ -378,6 +400,10 @@ function nueva(){Object.assign(J,{nivel:1,vidaMax:120,vida:120,almas:3});[...cap
 $('pedir').onclick=pedir;$('guardar').onclick=guardar;$('otra').onclick=nueva;
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$('fin').classList.contains('si')?nueva():pedir()}if(e.code==='Enter'||e.code==='ArrowLeft'){if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();guardar()}});
 
+// dentro de un portal, la rueda y las flechas no deben mover la página que contiene el juego
+addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+addEventListener('keydown',e=>{if(e.code==='ArrowUp'||e.code==='ArrowDown')e.preventDefault()});
+
 // ---------- cuadro del juego (lo llama paso(), después de mover la mano)
 let mirX=0,mirY=0,cx=0,cy=0;addEventListener('pointermove',e=>{mirX=e.clientX/innerWidth-.5;mirY=e.clientY/innerHeight-.5});
 function juegoPaso(dt){
@@ -395,7 +421,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  const letra=Promise.race([document.fonts.load('700 100px "Grenze Gotisch"','0123456789+'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
  const[f,s,b,p,me,ga]=await Promise.all(['fondo.jpg','ser.webp','boca.webp','parpados.webp','mesa.webp','garra.webp'].map(tex));await Promise.all([letra,manoLista]);
  // el fondo se agranda un poco para que el vaivén de cámara no muestre los bordes
- capa(f,-45,-60,846,1119,-7,-20);const M=capa(me,-19,-17,794,1378,-2,-10);
+ fondoL=capa(f,-45,-60,846,1119,-7,-20);mesaL=capa(me,-19,-17,794,1378,-2,-10);decorado();
  const cuerpo=capa(s,0,0,756,1000,-4,-15,20,26);bocaL=capa(b,270,300,220,200,-4,-14,8,32);parpL=capa(p,262,212,228,60,-4,-13,6,2);capas=[cuerpo,bocaL,parpL];
  garraD=capa(ga,590,625,166,125,-1.9,-8);
  for(const m of[...capas,garraD])disuelve(m.material);
@@ -405,5 +431,5 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  MAZO.p.y+=.17;MAZO.p.z+=.14;for(let n=1;n<=13;n++)R.initTexture(cara(n));
  poner(0);baraja();J.listo=true;$('aviso').remove();libre();di('inicio',{dura:2.6})
 }catch(e){console.error(e);$('aviso').textContent='No se pudo cargar el juego. Recarga la página.'}})();
-if(import.meta.env.DEV)window.__juego={J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta};
+if(import.meta.env.DEV)window.__juego={ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta};
 requestAnimationFrame(bucle);
