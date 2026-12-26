@@ -28,7 +28,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fin{position:absolute;inset:0;display:none;place-content:center;justify-items:center;text-align:center;gap:calc(20*var(--u));background:#0c0714d9;padding:20px}#fin.si{display:grid}
 #fin h1{margin:0;font:700 max(38px,calc(104*var(--u)))/1 'Grenze Gotisch',serif;color:var(--oro)}#fin p{margin:0;font-size:max(17px,calc(36*var(--u)));max-width:24ch}
 #otra{border:0;border-radius:14px 20px 15px 19px;background:var(--oro);color:#2a1a10;font:800 max(19px,calc(44*var(--u))) 'Alegreya Sans',sans-serif;padding:14px 34px;cursor:pointer}
-#aviso{position:absolute;inset:auto 16px 42%;text-align:center;margin:0}
 /* horizontal: el globo sale a la izquierda de la cabeza; los botones quedan a los lados de la mano */
 .ancho #globo{left:calc(24*var(--u) + var(--si));right:calc(50% + 180*var(--u));top:calc((250 - var(--vy))*var(--u));justify-items:end}
 .ancho .b{width:max(118px,calc(290*var(--u)))}

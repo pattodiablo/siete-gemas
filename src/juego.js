@@ -9,6 +9,14 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // archivos de public/, con ruta relativa para que funcione en itch.io o en cualquier subcarpeta
 const A=import.meta.env.BASE_URL;
 const $=i=>document.getElementById(i),calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ---------- pantalla de carga (vive en index.html): cada séptimo de la carga enciende una gema del guantelete
+const carga=(()=>{const c=$('carga'),g=c.querySelectorAll('g'),hecho={mano:0,arte:0,fin:0},peso={mano:3,arte:2,fin:1};let n=0,mal=false,corre=false,avisa;
+ const llena=new Promise(r=>avisa=r),meta=()=>1+Math.floor(Object.keys(peso).reduce((s,k)=>s+peso[k]*hecho[k],0)+1e-6);   // la primera es por el código, que ya llegó
+ const sigue=()=>{if(mal||n>=meta()){corre=false;return}corre=true;g[n++].classList.add('si');c.style.setProperty('--p',n/7);c.setAttribute('aria-valuenow',n);if(n===7)setTimeout(avisa,280);else setTimeout(sigue,95)};
+ const va=(k,v)=>{hecho[k]=Math.max(hecho[k],Math.min(1,v));if(!corre)sigue()};sigue();
+ return{va,falla(t){mal=true;c.classList.add('mal');$('aviso').textContent=t},
+  async cierra(){va('fin',1);await llena;c.classList.add('lista');await new Promise(r=>setTimeout(r,180));c.classList.add('fuera');setTimeout(()=>c.remove(),650)}}})();
+
 const COL=[0xff2a48,0x3f8cff,0x2fe06a,0xff6410,0xb04dff,0x5fe6ff,0xffe04a].map(c=>new T.Color(c));
 const R=new T.WebGLRenderer({canvas:$('c'),alpha:true,antialias:true});
 R.toneMapping=T.NoToneMapping;
@@ -127,8 +135,8 @@ new GLTFLoader().load(A+'mano.glb',g=>{
   gemas.push({nodo:N['gema_'+i],mat,s:sprite(halo,{...ADD,color:COL[i],depthTest:false})})}
  for(const k in N)if(/^dedo\d_\d$/.test(k)||k==='mano')N[k].userData.b=N[k].quaternion.clone();
  const G=new T.TetrahedronGeometry(1);for(let i=0;i<22;i++){const m=new T.Mesh(G,new T.MeshLambertMaterial({color:i%3?0x9aa0ac:0x5b4a40,flatShading:true,emissive:0x15121c}));m.visible=false;S.add(m);trozos.push({m,v:new T.Vector3,w:new T.Vector3,t:0,e:.05+Math.random()*.1})}
- listo=true;window.dispatchEvent(new Event('mano-lista'));
-},undefined,()=>$('aviso').textContent='No se pudo cargar la mano. Recarga la página.');
+ listo=true;carga.va('mano',1);window.dispatchEvent(new Event('mano-lista'));
+},e=>carga.va('mano',e.loaded/(e.total||1.06e6)*.98),()=>carga.falla('No se pudo cargar la mano. Recarga la página.'));
 const trozos=[];
 const lanzar=()=>trozos.forEach((p,i)=>{p.t=1;p.m.visible=true;p.m.position.copy(pos(i%7)).add(v.set((Math.random()-.5)*.7,(Math.random()-.2)*1.2,.2));p.v.set((Math.random()-.5)*5,1+Math.random()*3.4,Math.random()*2.4);p.w.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(14)});
 
@@ -539,9 +547,9 @@ function juegoPaso(dt){
 // ---------- arranque
 const ranura=(()=>{const c=document.createElement('canvas');c.width=200;c.height=280;const g=c.getContext('2d');g.strokeStyle='#1b1016';g.lineWidth=9;g.beginPath();g.roundRect(10,10,180,260,18);g.stroke();g.strokeStyle='#e9b75a';g.lineWidth=3.5;g.globalAlpha=.75;g.stroke();g.globalAlpha=.2;g.fillStyle='#120a14';g.fill();g.globalAlpha=.55;g.lineWidth=4;g.beginPath();g.moveTo(100,104);g.lineTo(124,140);g.lineTo(100,176);g.lineTo(76,140);g.closePath();g.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
 const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:true}));
-(async()=>{try{
+(async()=>{let pintadas=0;try{
  const letra=Promise.race([document.fonts.load('700 100px "Grenze Gotisch"','0123456789+'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
- const[f,s,b,p,me,ga]=await Promise.all(['fondo.jpg','ser.webp','boca.webp','parpados.webp','mesa.webp','garra.webp'].map(tex));await Promise.all([letra,manoLista]);
+ const[f,s,b,p,me,ga]=await Promise.all(['fondo.jpg','ser.webp','boca.webp','parpados.webp','mesa.webp','garra.webp'].map(async u=>{const t=await tex(u);carga.va('arte',++pintadas/6);return t}));await Promise.all([letra,manoLista]);
  // el fondo se agranda un poco para que el vaivén de cámara no muestre los bordes
  fondoL=capa(f,-45,-60,846,1119,-7,-20);mesaL=capa(me,-19,-17,794,1378,-2,-10);decorado();
  const cuerpo=capa(s,0,0,756,1000,-4,-15,20,26);bocaL=capa(b,270,300,220,200,-4,-14,8,32);parpL=capa(p,262,212,228,60,-4,-13,6,2);capas=[cuerpo,bocaL,parpL];
@@ -551,7 +559,7 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  FILA.forEach((_,i)=>{const a=lugar(i),m=new T.Mesh(GC,new T.MeshBasicMaterial({map:ranura,transparent:true,depthTest:false,depthWrite:false}));pon(m,a);m.renderOrder=-7;S0.add(m);ranuras.push(m)});
  for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m);pila.push(m)}
  recoloca();for(let n=1;n<=13;n++)R.initTexture(cara(n));for(const k of['mas','vida','doble','eclipse','calavera'])R.initTexture(cara(k));
- poner(0);baraja();J.listo=true;$('aviso').remove();if(!primera())di('inicio',{dura:2.6});prepara()
-}catch(e){console.error(e);$('aviso').textContent='No se pudo cargar el juego. Recarga la página.'}})();
+ poner(0);baraja();await carga.cierra();J.listo=true;if(!primera())di('inicio',{dura:2.6});prepara()
+}catch(e){console.error(e);carga.falla('No se pudo cargar el juego. Recarga la página.')}})();
 if(import.meta.env.DEV)window.__juego={ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta,get corte(){return corte},get baza(){return baza}};
 requestAnimationFrame(bucle);

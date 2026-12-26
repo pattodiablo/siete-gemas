@@ -37,6 +37,11 @@ Si cambias `baraja()`, prueba antes las cantidades con `python3 herramientas/equ
 2. `baraja3D()` baraja a la vista. Un toque lo acelera.
 3. `parte()` deja que el jugador elija dónde partir el mazo. El corte es real: cambia el orden de `J.mazo`.
 
+## Pantalla de carga
+
+Está en `index.html` (estilos incluidos) para que aparezca antes que el resto del juego. El guantelete enciende una gema por cada séptimo de la carga; lo lleva `carga` en `src/juego.js`.
+El arte sale de los originales con `python3 herramientas/cargador.py`, que escribe `public/carga/` y las gemas de `index.html`.
+
 ## Qué hay en cada carpeta
 
 | Ruta | Contenido |
