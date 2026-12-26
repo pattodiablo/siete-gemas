@@ -31,6 +31,7 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 ## Chasquido final
 
 Las victorias se acumulan entre partidas (`sg-venc` en `localStorage`) y las grietas del planeta se encienden a medida que se acerca el momento.
+Debajo de la barra de vida, cinco círculos muestran cuántas llevas y el icono del planeta marca la meta (`fases()` en `src/juego.js`).
 Al vencer al ser por quinta vez, el planeta viene al centro y un aro se cierra sobre él. Hay que chasquear cuando el aro toca el borde, con tres intentos.
 Si lo destruye, el jugador recupera todas las almas, empieza la ronda con un corazón y aparece un planeta de otro color. Si no, vuelve a intentarlo cinco victorias después.
 

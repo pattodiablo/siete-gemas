@@ -4,9 +4,12 @@ import * as T from 'three';
 export const REGLA={cada:5,intentos:3,vuelta:1.7,margen:.15};   // cada cuántas victorias; segundos que tarda el aro en cerrarse; margen de acierto (parte del radio)
 export const TEXTOS={titulo:'¡Chasquido final!',boton:'¡Chasquear!',orden:'Toca cuando el aro llegue al borde del planeta',pronto:'¡Muy pronto!',tarde:'¡Muy tarde!',
  quedan:n=>n===1?'Queda un intento':`Quedan ${n} intentos`,logrado:'¡Planeta destruido!',resiste:'El planeta resistió',premio:'Almas llenas y un corazón de regalo',vuelve:n=>`Tendrás otra oportunidad en ${n} victorias`,
+ fases:(n,t)=>`Victorias para destruir el planeta: ${n} de ${t}`,
  falta:n=>n===1?'Con una victoria más podrás destruir el planeta.':`Con ${n} victorias más podrás destruir el planeta.`};
 // poses de la mano (los mismos nombres que LIBRE en juego.js): listo sostiene la tensión, suelta es el golpe
 export const GESTO={listo:{i:.45,m:.75,a:.92,n:1,pu:1.5,ry:1.1,rx:-.05,y:.24,z:.8},suelta:{i:.08,m:1.12,a:1,n:1.05,pu:-.25,ry:.85,rx:.16,y:.42,z:1}};
+// el planeta partiéndose, al final de la fila de fases
+export const ICONO='<svg viewBox="0 0 64 64" aria-hidden="true"><path class="rayos" d="M32 1l5 12 10-8-1 12 13-3-7 11 11 6-11 5 8 11-13-3 1 13-10-8-6 13-6-13-10 8 1-13-13 3 8-11-11-5 11-6-7-11 13 3-1-12 10 8z" fill="#ff8a2a"/><circle cx="32" cy="32" r="16" fill="#2c6f86" stroke="#0b0812" stroke-width="3"/><path d="M20 27a13 13 0 0 1 14-8c-5 2-9 5-14 8z" fill="#8ff4e4"/><path d="M33 16l-4 9 7 5-6 7 4 11M36 30l10-3M30 37l-10 2" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 38C6 45 7 50 20 46c12-3 28-13 34-20 5-6 1-8-7-4" fill="none" stroke="#0b0812" stroke-width="6" stroke-linecap="round"/><path d="M17 38C6 45 7 50 20 46c12-3 28-13 34-20 5-6 1-8-7-4" fill="none" stroke="#c3b0ff" stroke-width="3" stroke-linecap="round"/></svg>';
 const TINTES=[0xffffff,0xffc4a8,0xd8b8ff,0xa8ffd0,0xffb0c8,0xb8d4ff];
 
 // ---------- el planeta: una lámina ya partida en pedazos que encajan; uT los separa

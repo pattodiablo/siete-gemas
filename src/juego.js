@@ -7,7 +7,7 @@ import './estilo.css';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {SON,cargaFx,conecta} from './efectos.js';
-import {REGLA,TEXTOS,creaPlaneta,creaMomento,sitio,tinte} from './chasquido.js';
+import {REGLA,TEXTOS,ICONO,creaPlaneta,creaMomento,sitio,tinte} from './chasquido.js';
 import {creaDerrota} from './derrota.js';
 // archivos de public/, con ruta relativa para que funcione en itch.io o en cualquier subcarpeta
 const A=import.meta.env.BASE_URL;
@@ -381,7 +381,11 @@ const SVGA='<svg viewBox="0 0 34 40"><path d="M17 2C9 9 4 16 4 24a13 13 0 0 0 26
 $('almas').innerHTML=SVGA.repeat(3);
 const gemasTxt=n=>n===1?'1 gema':n+' gemas',GEMA=i=>`<svg class="gema" viewBox="0 0 24 32"><path d="M12 2l9 9v11l-9 8-9-8V11z" fill="#${COL[i].getHexString()}" stroke="#0b0812" stroke-width="2.5"/><path d="M12 6l-5 6v8l5-4z" fill="#fff" opacity=".6"/></svg>`;
 $('gemas').innerHTML=COL.map((_,i)=>GEMA(i)).join('');
-function pinta(){[...$('almas').children].forEach((s,i)=>s.classList.toggle('no',i>=J.almas));$('almas').setAttribute('aria-label',`Te quedan ${J.almas} almas`);
+// fases: un círculo por victoria y, al final de la fila, el planeta a punto de estallar
+$('fases').innerHTML='<i></i>'.repeat(REGLA.cada)+ICONO;
+function fases(n=J.venc){const f=$('fases');[...f.children].forEach((c,i)=>c.classList.toggle('si',i<n));f.classList.toggle('casi',n===REGLA.cada-1);f.classList.toggle('lista',n>=REGLA.cada);f.setAttribute('aria-label',TEXTOS.fases(Math.min(n,REGLA.cada),REGLA.cada))}
+async function ganaFase(n){fases(n);SON.gema(Math.min(6,n-1));await espera(n<REGLA.cada?.45:1.1)}
+function pinta(){fases();[...$('almas').children].forEach((s,i)=>s.classList.toggle('no',i>=J.almas));$('almas').setAttribute('aria-label',`Te quedan ${J.almas} almas`);
  const v=Math.max(0,J.vida)/J.vidaMax;$('barra').style.transform=$('golpe').style.transform=`scaleX(${v})`;$('cuanto').textContent=`Nivel ${J.nivel} · ${Math.max(0,J.vida)}`;
  const r=riesgo(),n=J.mano.length,x=por2()*(J.siete?2:1),d=total()*(J.siete?2:1),lleno=d>0&&d>=J.vida,G=$('guardar');
  // el botón es un medidor: se llena según la vida que le queda al ser; lleno quiere decir que el golpe lo derrota
@@ -475,7 +479,7 @@ async function sube(){di('derrota',{dura:3});ser.m.nod=.9;ser.m.lean=-.05;ser.go
  await espera(1.15);DISC.value.set(0x7fe9ff);SON.disuelve();
  let cae=0;await anima(1.25,u=>{DIS.value=u;if(u>cae){cae+=.07;chispas(px(230+Math.random()*300,120+u*520,-2),COL[5],4,1.5)}if(u>.62&&habla)calla();if(u>.7)callaVoz(.3)},u=>u);
  DIS.value=1;calla();callaVoz(.1);ser.boca=0;await espera(.35);
- J.venc++;guardaPlaneta();let regalo=false;if(J.venc>=REGLA.cada){regalo=await chasquido();J.venc=0;if(regalo)J.planetas++;guardaPlaneta()}
+ J.venc++;guardaPlaneta();await ganaFase(Math.min(J.venc,REGLA.cada));let regalo=false;if(J.venc>=REGLA.cada){regalo=await chasquido();J.venc=0;if(regalo)J.planetas++;guardaPlaneta()}
  J.nivel++;J.vidaMax=120+60*(J.nivel-1);J.vida=J.vidaMax;J.almas=regalo?3:Math.min(3,J.almas+1);if(J.nivel>J.mejor){J.mejor=J.nivel;try{localStorage.setItem('sg-mejor',J.mejor)}catch{}}
  baraja();const c=new T.Color(TINTE[(J.nivel-1)%TINTE.length]);[...capas,garraD].forEach(m=>m.material.color.copy(c));ser.m.nod=0;ser.m.lean=0;ser.lean=0;ser.nod=0;pinta();
  cifra('Nivel '+J.nivel);if(regalo){const c=nuevaCarta('vida');J.corazones.push(c);pon(c,MAZO);SON.vida();ordena()}else SON.siete();amanece();DISC.value.set(0xffa04a);await anima(1.05,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1;await espera(.1);di(J.venc===REGLA.cada-1?'casi':'sube');await espera(.6);libre()}
@@ -489,7 +493,8 @@ async function chasquido(){const M=$('marco');M.classList.add('previo','climax')
 function amanece(){const u=planeta.userData.u,a=u.uA.value,c=u.uCalor.value;tinte(planeta,J.planetas);anima(1.6,v=>{u.uA.value=a+(1-a)*v;u.uCalor.value=c+(calor()-c)*v})}
 // ?chasquido en la dirección lo muestra al empezar, sin premio y sin gastar victorias
 async function ensayo(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');di('derrota',{dura:1.4});await espera(1);SON.disuelve();await anima(1.1,u=>{DIS.value=u},u=>u);DIS.value=1;calla();callaVoz(.1);
- await chasquido();amanece();await anima(1,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1}
+ for(let n=1;n<=REGLA.cada;n++)await ganaFase(n);
+ await chasquido();fases();amanece();await anima(1,u=>{DIS.value=1-u},u=>u);DIS.value=0;ser.ojoM=1}
 // ?derrota en la dirección muestra el final de la partida al empezar; "Otra vez" sigue con una partida normal
 async function ensayoFin(){J.ocupado=true;pinta();$('marco').classList.add('previo');await pulsa('Probar');J.almas=0;pinta();await fin()}
 // se acabaron las almas: el guantelete se parte y cae (derrota.js), y luego sale el resultado. Cuando ya se soltó, un toque lo adelanta
