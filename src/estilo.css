@@ -26,8 +26,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fin h1{margin:0;font:700 max(38px,calc(104*var(--u)))/1 'Grenze Gotisch',serif;color:var(--oro)}#fin p{margin:0;font-size:max(17px,calc(36*var(--u)));max-width:24ch}
 #otra{border:0;border-radius:14px 20px 15px 19px;background:var(--oro);color:#2a1a10;font:800 max(19px,calc(44*var(--u))) 'Alegreya Sans',sans-serif;padding:14px 34px;cursor:pointer}
 #aviso{position:absolute;inset:auto 16px 42%;text-align:center;margin:0}
-/* horizontal: el globo sale a la izquierda de la cabeza y los botones se apilan a la derecha de la mesa */
+/* horizontal: el globo sale a la izquierda de la cabeza; los botones quedan a los lados de la mano */
 .ancho #globo{left:calc(24*var(--u) + var(--si));right:calc(50% + 180*var(--u));top:calc((250 - var(--vy))*var(--u));justify-items:end}
-.ancho #guardar,.ancho #pedir{left:auto;right:max(calc(28*var(--u) + var(--sd)),calc(50% - 800*var(--u)));width:max(118px,calc(290*var(--u)));min-height:max(54px,calc(124*var(--u)))}
-.ancho #pedir{bottom:calc(58*var(--u) + var(--sb) + max(54px,124*var(--u)))}
+.ancho .b{width:max(118px,calc(290*var(--u)))}
+.ancho #guardar{left:max(calc(28*var(--u) + var(--si)),calc(50% - 620*var(--u)))}
+.ancho #pedir{right:max(calc(28*var(--u) + var(--sd)),calc(50% - 620*var(--u)))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}#cifra.si{animation:none;opacity:1}}

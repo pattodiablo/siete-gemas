@@ -42,9 +42,9 @@ Necesitas Node 20.19 o más nuevo.
 El juego llena todo el espacio que le den y se reacomoda solo al girar el celular o cambiar la ventana.
 
 - Vertical: la escena completa, con la mano al centro y un botón a cada lado.
-- Horizontal (ancho mayor que 1,1 veces el alto): la mano a la izquierda y los botones a la derecha.
+- Horizontal (ancho mayor que 1,1 veces el alto): las siete cartas en una fila, la mano más pequeña al centro y un botón a cada lado.
 
-Las cartas y animaciones usan las mismas coordenadas en ambos casos, las de la ilustración de 756 × 1344. Lo que cambia es la ventana.
+Todo usa las coordenadas de la ilustración de 756 × 1344. Al girar cambia la ventana, y `recoloca()` mueve las cartas y el mazo.
 Medidas de Poki (16:9) para probar: 640 × 360, 836 × 470 y 1031 × 580. [Requisitos](https://developers.poki.com/guide/requirements-quality).
 
 Teclado: espacio pide, Enter guarda.

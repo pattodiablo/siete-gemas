@@ -16,14 +16,15 @@ const S=new T.Scene(),cam=new T.PerspectiveCamera(30,756/1344,.1,60);cam.positio
 
 // ---------- encuadre: qué trozo de la ilustración (en sus píxeles) se ve en esta pantalla
 // El mundo no cambia nunca: solo se mueve la ventana. Vertical muestra la escena entera; horizontal recorta
-// al ser y la mesa, y pasa la mano a la izquierda y los botones a la derecha.
+// al ser y la mesa, pone las siete cartas en una fila y achica la mano para que quepa debajo, con el corte
+// de la muñeca fuera de la pantalla.
 const ENC={x:0,y:0,w:756,h:1344,ancho:false,mano:{x:0,y:0,s:.9}};
 function encuadra(W,H){
  const a=W/H,E=ENC;E.ancho=a>1.1;
- if(E.ancho){E.h=Math.max(950,1404/a);E.w=E.h*a;E.y=1010+(E.h-950)*.3-E.h}
+ if(E.ancho){E.h=1050;E.w=E.h*a;E.y=70}
  else{E.w=Math.max(720,1344*a);E.h=E.w/a;E.y=1344-E.h}   // en móviles alargados crece el cielo
  E.x=378-E.w/2;
- E.mano=E.ancho?{x:(Math.max(-250,(E.x+47)/2)-360)/134.4,y:(1344-E.y-E.h)/134.4,s:.8}:{x:0,y:0,s:.9};
+ E.mano=E.ancho?{x:.1,y:.17,s:.6}:{x:0,y:0,s:.9};
  cam.setViewOffset(756,1344,E.x,E.y,E.w,E.h)}
 
 // ---------- luz: sol lateral con sombras para dar volumen, y bordes turquesa y violeta
@@ -141,8 +142,8 @@ function paso(dt){reloj+=dt;const t=reloj;
  gx+=(tx-gx)*Math.min(1,dt*14);gy+=(ty-gy)*Math.min(1,dt*14);
  sacudida*=Math.exp(-dt*4);const viva=calma?.25:1,ner=viva*Math.max(0,luces-3)/4*(luces<7?1:.25),sk=calma?0:sacudida;
  const res=Math.sin(t*1.5)*viva,tem=k=>ner*.035*Math.sin(t*31+k*2.3)*(.6+.4*Math.sin(t*5+k));
- const EM=ENC.mano;mano.scale.setScalar(EM.s);sol.position.x=EM.x-4.5;sol.position.y=EM.y+4.5;sol.target.position.set(EM.x,EM.y-3.2,0);
- mano.position.set(EM.x+act.x+Math.sin(t*47)*.05*sk,EM.y-.42+act.y+res*.03+Math.sin(t*53)*.05*sk,act.z);
+ const EM=ENC.mano,ek=EM.s/.9;mano.scale.setScalar(EM.s);sol.position.x=EM.x-4.5;sol.position.y=EM.y+4.5;sol.target.position.set(EM.x,EM.y-3.2,0);
+ mano.position.set(EM.x+act.x*ek+Math.sin(t*47)*.05*sk,EM.y-.42+act.y*ek+res*.03+Math.sin(t*53)*.05*sk,act.z);
  mano.rotation.set(gx+res*.01,gy+act.ry+Math.sin(t*.7)*.11*viva,act.rz+Math.sin(t*41)*.03*sk+tem(9)*.3);
  E.set(act.rx+res*.02,0,0);muneca.quaternion.copy(muneca.userData.b).multiply(qq.setFromEuler(E));
  ['i','m','a','n'].forEach((k,f)=>{const c=act[k]+(.03+.03*Math.sin(t*1.5-F[f]*.5))*(viva*(1-Math.min(1,Math.abs(act[k]))))+tem(f);
@@ -169,15 +170,15 @@ function paso(dt){reloj+=dt;const t=reloj;
  const o=onda.userData;if(o.t>0){if(o.t===1){onda.position.copy(punta());onda.position.y+=.06};o.t-=dt*2.2;onda.scale.set((1-o.t)*1.5+.1,((1-o.t)*1.5+.1)*.34,1);onda.material.opacity=Math.max(0,o.t)*.9}
  for(let i=0;i<NP;i++){const p=pv[i];p.t=Math.max(0,p.t-dt*1.25);p.v.y-=dt*1.6;pp[i*3]+=p.v.x*dt;pp[i*3+1]+=p.v.y*dt;pp[i*3+2]+=p.v.z*dt;pc[i*3]=p.c.r*p.t;pc[i*3+1]=p.c.g*p.t;pc[i*3+2]=p.c.b*p.t}
  pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true;
- sombra.position.x=EM.x+.4+act.x;sombra.position.y=EM.y-3.6+act.y*.6;sombra.scale.set(4.2,5.4-act.m*1.6,1);
+ sombra.position.x=EM.x+.4+act.x;sombra.position.y=EM.y-.42-3.18*ek+act.y*.6*ek;sombra.scale.set(4.2*ek,(5.4-act.m*1.6)*ek,1);
  fl*=Math.exp(-dt*4.5);$('flash').style.opacity=fl;
  juegoPaso(dt);R.render(S,cam)}
 const talla=()=>{const m=$('marco'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;encuadra(W,H);
  // tope de píxeles: a pantalla completa en un monitor grande no hace falta dibujar a doble resolución
  R.setPixelRatio(Math.min(devicePixelRatio,2,Math.max(1,Math.sqrt(4.5e6/(W*H)))));R.setSize(W,H,false);
- m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado()};
+ m.classList.toggle('ancho',ENC.ancho);m.style.setProperty('--u',W/ENC.w+'px');m.style.setProperty('--vy',ENC.y);decorado();if(mesaL&&ENC.ancho!==anchoPuesto)recoloca()};
 // el fondo y la mesa crecen hasta cubrir la ventana; el resto de capas no cambia de tamaño
-let fondoL,mesaL;
+let fondoL,mesaL,anchoPuesto=null,movido=false;
 function decorado(){if(!fondoL)return;const E=ENC,x=E.w/2,
   estira=(m,cx,cy,sx,sy)=>{const c=px(cx,cy,m.userData.z);m.scale.set(sx,sy,1);m.position.set(c.x*(1-sx),c.y*(1-sy),0)};
  const s=Math.max(1,(x+60)/423,(700-E.y+60)/760);estira(fondoL,378,E.ancho?206:700,s,s);
@@ -262,10 +263,15 @@ function nuevaCarta(tipo){
 const vivas=new Set,quita=o=>{S.remove(o);vivas.delete(o);o.children.forEach(m=>m.material.dispose())};
 const TILT=-.92,FILA=[[213,776],[323,776],[433,776],[543,776],[262,886],[378,886],[494,886]];
 const Q=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z));
-const lugar=i=>({p:px(...FILA[i],-1.1),q:Q(TILT,0,(FILA[i][0]-378)*-.00042),s:(i<4?98:108)*kz(-1.1)});
-const lugarEx=i=>({p:px(662+(i%2)*10,770+i*(i<4?56:20),-1.05+i*.03),q:Q(TILT,0,-.12+(i%2)*.07),s:82*kz(-1.05)});
+const lugar=i=>{const[x,y]=ENC.ancho?[378+(i-3)*102,768]:FILA[i];return{p:px(x,y,-1.1),q:Q(TILT,0,(x-378)*-.00042),s:(ENC.ancho?100:i<4?98:108)*kz(-1.1)}};
+const lugarEx=i=>({p:px((ENC.ancho?790:662)+(i%2)*10,770+i*(i<4?56:20),-1.05+i*.03),q:Q(TILT,0,-.12+(i%2)*.07),s:82*kz(-1.05)});
 const ordena=()=>Promise.all([...J.corazones,...J.extra].map((o,i)=>va(o,lugarEx(i),.32,{arco:.25})));
-const MAZO={p:px(96,762,-1.1),q:Q(TILT,Math.PI,.16),s:98*kz(-1.1)};
+const mazoBase=()=>px(ENC.ancho?-40:96,762,-1.1),MAZO={p:mazoBase(),q:Q(TILT,Math.PI,.16),s:98*kz(-1.1)};
+// al pasar de vertical a horizontal cambian de sitio las ranuras, el mazo y las cartas ya jugadas
+const ranuras=[],pila=[];
+function recoloca(){anchoPuesto=ENC.ancho;movido=J.ocupado;const b=mazoBase();MAZO.p.copy(b).add(V3(0,.17,.14));
+ ranuras.forEach((m,i)=>pon(m,lugar(i)));pila.forEach((m,i)=>m.position.copy(b).add(V3(0,i*.03,i*.02)));
+ J.mano.forEach((o,i)=>pon(o,lugar(i)));[...J.corazones,...J.extra].forEach((o,i)=>pon(o,lugarEx(i)))}
 const FRENTE={p:px(378,622,1.4),q:Q(-.06,Math.PI,.05),s:182*kz(1.4)};
 
 // ---------- animador: todo avanza con el reloj del juego
@@ -337,7 +343,7 @@ function pinta(){[...$('almas').children].forEach((s,i)=>s.classList.toggle('no'
  J.r=r;ser.ojoM=.1+Math.min(.5,n?r*1.3:0)}
 const cifra=(t,v)=>{const c=$('cifra');c.textContent=t;c.classList.toggle('cura',!!v);c.classList.remove('si');void c.offsetWidth;c.classList.add('si')};
 const halo2=(o,c,m)=>{o.userData.bc.set(c);o.userData.bm=m};
-const libre=()=>{J.ocupado=false;J.quieto=0;pinta()};
+const libre=()=>{J.ocupado=false;if(movido)recoloca();J.quieto=0;pinta()};
 
 async function pedir(){
  if(J.ocupado)return;J.ocupado=true;audio();calla();SON.toque();ACC.pedir();const r=J.r=riesgo();pinta();
@@ -426,9 +432,9 @@ const manoLista=new Promise(r=>listo?r():addEventListener('mano-lista',r,{once:t
  garraD=capa(ga,590,625,166,125,-1.9,-8);
  for(const m of[...capas,garraD])disuelve(m.material);
  for(const o of ojos){o.s=sprite(halo,{...ADD,color:0xff7a2a,depthTest:false,opacity:0});S.remove(o.s);S0.add(o.s);o.s.renderOrder=-12}
- FILA.forEach((_,i)=>{const a=lugar(i),m=new T.Mesh(GC,new T.MeshBasicMaterial({map:ranura,transparent:true,depthTest:false,depthWrite:false}));pon(m,a);m.renderOrder=-7;S0.add(m)});
- for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m)}
- MAZO.p.y+=.17;MAZO.p.z+=.14;for(let n=1;n<=13;n++)R.initTexture(cara(n));
+ FILA.forEach((_,i)=>{const a=lugar(i),m=new T.Mesh(GC,new T.MeshBasicMaterial({map:ranura,transparent:true,depthTest:false,depthWrite:false}));pon(m,a);m.renderOrder=-7;S0.add(m);ranuras.push(m)});
+ for(let i=0;i<6;i++){const m=new T.Mesh(GC,new T.MeshBasicMaterial({map:cara('dorso'),transparent:true,alphaTest:.4,color:i<5?0x8a7a98:0xffffff}));pon(m,{p:MAZO.p.clone().add(V3(0,i*.03,i*.02)),q:Q(TILT,0,.16+(i%2)*.02),s:MAZO.s});S.add(m);pila.push(m)}
+ recoloca();for(let n=1;n<=13;n++)R.initTexture(cara(n));
  poner(0);baraja();J.listo=true;$('aviso').remove();libre();di('inicio',{dura:2.6})
 }catch(e){console.error(e);$('aviso').textContent='No se pudo cargar el juego. Recarga la página.'}})();
 if(import.meta.env.DEV)window.__juego={ENC,J,R,ser,di,BUF,audio,DIS,paso,pedir,guardar,avanza:async s=>{for(let i=0;i<s*40;i++){paso(.025);await new Promise(r=>setTimeout(r,0))}},pinta};
