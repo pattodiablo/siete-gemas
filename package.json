@@ -1,0 +1,19 @@
+{
+  "name": "siete-gemas",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/grenze-gotisch": "^6.0.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

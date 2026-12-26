@@ -1,0 +1,42 @@
+# Siete gemas (nombre provisional)
+
+Juego web de cartas de tentar a la suerte contra un ser encapuchado. Hecho por Weveana con Three.js, HTML y CSS.
+
+## Correrlo
+
+Necesitas Node 20.19 o más nuevo.
+
+    npm install
+    npm run dev
+
+`npm run build` deja la versión final en `dist/`. Para itch.io, comprime **el contenido** de `dist/` en un .zip.
+
+## Reglas
+
+- Pedir: cada número nuevo enciende una gema. Si se repite, pierdes la ronda y un alma.
+- Guardar: el golpe es la suma de tus cartas × tus gemas. Si el ser sobrevive, se cura un 25 %.
+- +3 suma al golpe. El corazón te salva de una carta repetida.
+- Siete gemas: golpe doble.
+
+## Qué hay en cada carpeta
+
+| Ruta | Contenido |
+| --- | --- |
+| `src/juego.js` | Todo el juego: mano, ser, cartas, sonido y reglas |
+| `src/estilo.css` | Botones, barra, globo de texto y pantalla final |
+| `public/` | Capas pintadas, modelo de la mano y voces |
+| `herramientas/` | Scripts de Python que generaron el arte y las voces, con las imágenes originales |
+
+## Qué tocar en `src/juego.js`
+
+- `FR`: las frases del ser. `VOZ`: qué sonido va con cada una.
+- `baraja()`: cuántas cartas hay de cada tipo.
+- `vidaMax`: la vida del ser. Aparece en `J`, `sube()` y `nueva()`.
+- `ACC`: animaciones de la mano.
+
+Teclado: espacio pide, Enter guarda.
+
+## Créditos
+
+- Voces: "Goofy Sounds for Scary Monsters", de Christopher Hahn (CC0), procesadas.
+- Letras: Grenze Gotisch y Alegreya Sans (SIL Open Font License).
