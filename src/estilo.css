@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--ink:#f8ecd2;--oro:#f2c46a;--noche:#120d1e;--piedra:#2d2431}
+:root{color-scheme:dark;--ink:#f8ecd2;--oro:#f2c46a;--noche:#120d1e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--noche);color:var(--ink);font:500 17px/1.25 'Alegreya Sans',system-ui,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -39,26 +39,28 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gema{height:max(11px,calc(25*var(--u)));opacity:.6;filter:grayscale(1) brightness(.6);transition:.3s .9s}
 .gema.si{opacity:1;filter:none}
 /* botón Atacar: un medidor de carga con las siete gemas y el daño */
-#guardar{display:grid;place-content:center;justify-items:center;row-gap:calc(3*var(--u));line-height:1;text-shadow:0 1px 3px #000,0 0 2px #000}
+#guardar{display:grid;place-content:center;justify-items:center;row-gap:calc(3*var(--u));line-height:1}
 #guardar>*{position:relative}
 #gemas{display:flex;gap:calc(3*var(--u))}
-#poder{font:700 max(20px,calc(46*var(--u)))/.9 'Grenze Gotisch',serif;color:#fff0b8}
+#poder{font:700 max(20px,calc(46*var(--u)))/.9 'Grenze Gotisch',serif;color:#7a1410}
 #guardar .carga{position:absolute;inset:calc(5*var(--u));border-radius:calc(19*var(--u)) calc(29*var(--u)) calc(21*var(--u)) calc(27*var(--u));overflow:hidden}
-.carga i{position:absolute;inset:0;background:linear-gradient(90deg,#51309c,#a92f86 55%,#e2532c);clip-path:inset(0 calc(100% - 100%*var(--carga,0)) 0 0);transition:clip-path .6s .25s cubic-bezier(.2,.8,.2,1)}
-.carga i::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff45,#fff0 45%,#0004)}
-#guardar.con:disabled{opacity:.85;filter:none}
-#guardar.lleno::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(5*var(--u)) #ffd76a,0 0 calc(34*var(--u)) #ffb02e;animation:lleno .8s ease-in-out infinite alternate}
-@keyframes lleno{from{opacity:.5}}
+.carga i{position:absolute;inset:0;background:linear-gradient(90deg,#ffd23c,#ffee5e);clip-path:inset(0 calc(100% - 100%*var(--carga,0)) 0 0);transition:clip-path .6s .25s cubic-bezier(.2,.8,.2,1)}
+.carga i::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff70,#fff0 45%,#b4600038)}
+/* brilla cuando se puede atacar, y más fuerte y rápido cuando el golpe derrota al ser */
+#guardar:enabled::after,#guardar.lleno::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(4*var(--u)) #fff3b0,0 0 calc(12*var(--u)) calc(3*var(--u)) #ffe27a,0 0 calc(44*var(--u)) calc(10*var(--u)) #ffc02e;animation:lleno 1.3s ease-in-out infinite alternate}
+#guardar.lleno::after{box-shadow:inset 0 0 0 calc(6*var(--u)) #fffbe0,0 0 calc(16*var(--u)) calc(6*var(--u)) #fff0a0,0 0 calc(64*var(--u)) calc(20*var(--u)) #ffb52e;animation-duration:.6s}
+@keyframes lleno{from{opacity:.45}}
+#guardar:disabled{opacity:.6;filter:saturate(.75)}#guardar.con:disabled{opacity:.85;filter:none}
 /* el multiplicador que sale de cada gema encendida y cae en su lugar del botón */
 #porgema{position:absolute;z-index:2;display:grid;justify-items:center;width:max-content;translate:-50% -50%;opacity:0;pointer-events:none;color:#fff;font:700 max(40px,calc(104*var(--u)))/.9 'Grenze Gotisch',serif;text-shadow:0 0 calc(26*var(--u)) var(--c),0 0 calc(8*var(--u)) #0b0812,0 calc(4*var(--u)) 0 #0b0812}
 #porgema span{font:800 max(16px,calc(36*var(--u)))/1.1 'Alegreya Sans',sans-serif}
 #porgema.si{animation:porgema 1.3s both}
 @keyframes porgema{0%{opacity:0;transform:scale(.3)}14%{opacity:1;transform:translateY(calc(-30*var(--u))) scale(1.15)}22%,62%{opacity:1;transform:translateY(calc(-30*var(--u)))}92%{opacity:.9;transform:translate(var(--dx),var(--dy)) scale(.35)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 #poder.sumando{animation:sumando 1.65s}
-@keyframes sumando{0%,72%,100%{transform:none}82%{transform:scale(1.22);color:#fff3a8}}
+@keyframes sumando{0%,72%,100%{transform:none}82%{transform:scale(1.22);color:#c4200f}}
 @keyframes quieta{0%,99%{opacity:1}100%{opacity:0}}
 .b:active{transform:translateY(calc(5*var(--u))) scale(.98)}.b:disabled{opacity:.45;filter:saturate(.4);cursor:default}.b:focus-visible,#son:focus-visible,#otra:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#guardar{left:max(calc(16*var(--u) + var(--si)),calc(50% - 440*var(--u)));background:var(--piedra);color:var(--ink);box-shadow:inset 0 0 0 calc(4*var(--u)) #8b6a3c,inset 0 calc(-12*var(--u)) 0 #0005,0 calc(6*var(--u)) calc(18*var(--u)) #000a}#pedir,#sigue{right:max(calc(16*var(--u) + var(--sd)),calc(50% - 440*var(--u)));background:var(--oro);color:#2a1a10}
+#guardar{left:max(calc(16*var(--u) + var(--si)),calc(50% - 440*var(--u)));background:#dba03c;color:#2a1a10;box-shadow:inset 0 0 0 calc(4*var(--u)) #a8741f,inset 0 calc(-12*var(--u)) 0 #0005,0 calc(6*var(--u)) calc(18*var(--u)) #000a}#pedir,#sigue{right:max(calc(16*var(--u) + var(--sd)),calc(50% - 440*var(--u)));background:var(--oro);color:#2a1a10}
 /* antes de jugar (explicación, barajado y corte) solo se ve el botón dorado */
 #sigue[hidden],#luego[hidden],.previo #guardar,.previo #pedir,.eligiendo #guardar,.eligiendo #pedir{display:none}
 /* cuando hace falta un corazón: no usarlo (izquierda) o usarlo (el botón dorado) */
