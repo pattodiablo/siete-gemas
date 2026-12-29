@@ -7,7 +7,8 @@ Cada columna muestra: umbral, nivel medio alcanzado, segundos por partida y % de
 import random
 from concurrent.futures import ProcessPoolExecutor
 
-H0, HS, HEAL = 120, 60, .25   # vida del nivel 1, vida extra por nivel, parte que se cura
+H0, HS, HEAL = 120, 60, .25   # vida del nivel 1, vida extra por nivel, parte que se cura tras un golpe flojo
+HERIDA = 2 / 3   # parte de la vida que le queda que debe quitar un golpe para dejarlo herido, sin curarse. 0: se cura siempre
 
 
 def baraja(ecl, x2, cal, tri, vidas, vor):
@@ -21,7 +22,7 @@ def alcanza(d, v):
     return len(d) >= 7 + aparte + v + d.count('vida')  # siete números o seis y la que pierde, más las que salva un corazón
 
 
-def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premio=0, reserva=2, alma=True, vidas=2, confia=True, entre=True, cada=3, vor=3):
+def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premio=0, reserva=2, alma=True, vidas=2, confia=True, entre=True, cada=3, vor=3, herida=HERIDA, para=None, pide=0):
     lv, al, t, porcal, perd = 1, 3, 0, 0, 0
     venc = random.randrange(cada)  # las victorias para el chasquido final se acumulan entre partidas
     M = hp = H0
@@ -40,6 +41,10 @@ def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premi
             if h and poder >= hp and not debe:
                 break
             if h and r > th and not debe and not (v and confia):  # confia: con un corazón guardado, sigue pidiendo
+                break
+            if h and para is not None and r > para and poder >= herida * hp and not debe:  # para: ya lo hiere, no arriesga más
+                break
+            if pide and len(h) >= pide and not debe:  # pide: ataca siempre con esa cantidad de números
                 break
             c = d.pop()
             debe = max(0, debe - 1)
@@ -65,13 +70,14 @@ def partida(th, ecl, x2, cal=1, tri=3, sube=.15, salva=True, acumula=True, premi
                 if len(h) == 7:
                     poder = (sum(h) + ex) * 7 * mult * 2
                     break
+        fuerte = herida and poder >= herida * hp
         hp -= poder
         t += 4
         if hp <= 0:
             lv += 1; M = hp = H0 + HS * (lv - 1); al = min(3, al + 1); d = baraja(ecl, x2, cal, tri, vidas, vor); venc += 1
             if venc % cada == 0 and random.random() < premio:
                 al, v = 3, min(reserva, v + 1)  # destruyó el planeta: almas llenas y un corazón
-        elif poder:
+        elif poder and not fuerte:
             hp = min(M, hp + HEAL * M)
     return lv, t, porcal, perd
 
@@ -90,7 +96,7 @@ def caso(k):
 
 if __name__ == '__main__':
     base = dict(ecl=3, x2=3, premio=.8)
-    casos = [base] + [dict(base, **k) for k in (dict(cada=5), dict(vor=0), dict(vor=1), dict(vor=2), dict(vor=4), dict(tri=0), dict(tri=4), dict(x2=4), dict(ecl=2), dict(vidas=3),
+    casos = [base] + [dict(base, **k) for k in (dict(herida=0), dict(herida=.5), dict(para=0), dict(para=0, herida=.5), dict(cada=5), dict(vor=0), dict(vor=1), dict(vor=2), dict(vor=4), dict(tri=0), dict(tri=4), dict(x2=4), dict(ecl=2), dict(vidas=3),
                                                 dict(reserva=1), dict(alma=False), dict(confia=False), dict(entre=False))]
     with ProcessPoolExecutor(4) as grupo:  # varios casos a la vez, sin ocupar toda la computadora
         for linea in grupo.map(caso, casos):

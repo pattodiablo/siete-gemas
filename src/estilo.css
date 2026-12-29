@@ -46,6 +46,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #guardar .carga{position:absolute;inset:calc(5*var(--u));border-radius:calc(19*var(--u)) calc(29*var(--u)) calc(21*var(--u)) calc(27*var(--u));overflow:hidden}
 .carga i{position:absolute;inset:0;background:linear-gradient(90deg,#ffd23c,#ffee5e);clip-path:inset(0 calc(100% - 100%*var(--carga,0)) 0 0);transition:clip-path .6s .25s cubic-bezier(.2,.8,.2,1)}
 .carga i::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff70,#fff0 45%,#b4600038)}
+/* la marca: si la carga la pasa, el golpe hiere al ser y no se cura. Encima del botón, lo que hará el golpe */
+.carga b{position:absolute;inset:0 auto;left:calc(100%*var(--herida));width:max(3px,calc(6*var(--u)));translate:-50%;background:#7a1410;transition:.3s .5s;mask:linear-gradient(#000 28%,#0000 0 60%,#000 0)}
+.hiere .carga b{background:#fff;box-shadow:0 0 calc(14*var(--u)) calc(3*var(--u)) #ff5a2c}
+#guardar #efecto{position:absolute;left:50%;bottom:calc(100% + 10*var(--u));translate:-50%;margin:0;padding:calc(5*var(--u)) calc(16*var(--u)) calc(7*var(--u));border-radius:99px;background:#0c3a20;color:#c9ffd0;box-shadow:0 0 0 calc(3*var(--u)) #2fe06a;opacity:0;transition:opacity .25s}
+#guardar.con #efecto{opacity:1}
+#guardar.hiere #efecto{background:#7a1410;color:#fff0e6;box-shadow:0 0 0 calc(3*var(--u)) #ff7a4c}
+#guardar.lleno #efecto{background:#fff0a0;color:#5a1a08;box-shadow:0 0 0 calc(3*var(--u)) #ffb52e}
 /* brilla cuando se puede atacar, y más fuerte y rápido cuando el golpe derrota al ser */
 #guardar:enabled::after,#guardar.lleno::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(4*var(--u)) #fff3b0,0 0 calc(12*var(--u)) calc(3*var(--u)) #ffe27a,0 0 calc(44*var(--u)) calc(10*var(--u)) #ffc02e;animation:lleno 1.3s ease-in-out infinite alternate}
 #guardar.lleno::after{box-shadow:inset 0 0 0 calc(6*var(--u)) #fffbe0,0 0 calc(16*var(--u)) calc(6*var(--u)) #fff0a0,0 0 calc(64*var(--u)) calc(20*var(--u)) #ffb52e;animation-duration:.6s}

@@ -354,7 +354,7 @@ $('son').onclick=()=>{audio();son=!son;if(sal){sal.gain.value=son?.8:0;vozSal.ga
 
 // ---------- habla: globo, boca y sílabas al mismo tiempo
 let habla=null;const globo=$('globo'),pg_=globo.firstElementChild;
-const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',pregunta:'duda',lleno:'mofa',llenoAlma:'mofa',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',vortice:'risa',librado:'rabia',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',mazo:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',sube:'rabia',derrota:'muerte'},dicho={};
+const VOZ={inicio:'risa',otra:'risa',poco:'mofa',medio:'duda',mucho:'duda',pierde:'risa',dano:'dolor',poquito:'mofa',vida:'duda',pregunta:'duda',lleno:'mofa',llenoAlma:'mofa',salva:'rabia',mas:'mofa',doble:'rabia',eclipse:'risa',calavera:'risa',tributo:'sorbo',vortice:'risa',librado:'rabia',siete:'panico',ense1:'mofa',enseX:'duda',ense2:'risa',baraja:'mofa',mazo:'mofa',corta:'duda',cortado:'risa',ocio:'aburrido',casi:'duda',cura:'sorbo',herido:'rabia',sube:'rabia',derrota:'muerte'},dicho={};
 function di(k,{dura=1.7}={}){const op=FR[k].filter(t=>FR[k].length<2||t!==dicho[k]),txt=dicho[k]=azar(op);const oye=suena(VOZ[k]);
  habla={txt,oye,i:0,t:0,dura:dura+txt.length*.028,fin:0};pg_.textContent=txt;globo.classList.add('si')}
 const calla=()=>{habla=null;ser.bocaM=0;globo.classList.remove('si')};
@@ -379,7 +379,8 @@ const FR={ense1:['Cada número distinto enciende una gema.'],enseX:['Y cada gema
  vortice:['¡El Vórtice! Tres cartas, sin soltarte.','Tres cartas te arrastran. ¡Aguanta!','Ya no decides tú. Decide el Vórtice.'],librado:['¿Saliste entero? ¡Imposible!','El Vórtice te escupió. Qué asco.','Tres cartas y sigues ahí… ¡bah!'],
  siete:['¡¿LAS SIETE?! ¡IMPOSIBLE!'],ocio:['¿Te dormiste, mortal?','Tengo toda la eternidad. ¿Tú?','La carta no muerde. Yo sí.'],
  casi:['¿Ese planeta? Es mío. Ni lo mires.','Una derrota más y… nada. Olvida el planeta.'],
- cura:['Me curo. Trampas de la casa.','Un sorbito de galaxia… mejor.','¿Creíste que eso bastaba?'],
+ cura:['Golpe flojo. Me curo.','Con eso ni me hieres. Me curo.','Un rasguño… ya se cerró.'],
+ herido:['¡Agh! ¡Esta herida no se cierra!','¡Me heriste! ¡No puedo curarme!'],
  sube:['Bien… ahora voy en serio.','Eso era el calentamiento.','¡Basta! ¡Segundo cráneo!']};
 
 // ---------- reglas
@@ -406,6 +407,7 @@ function pinta(){fases();[...$('almas').children].forEach((s,i)=>s.classList.tog
  // el botón es un medidor: se llena según la vida que le queda al ser; lleno quiere decir que el golpe lo derrota
  $('poder').textContent=d;[...$('gemas').children].forEach((g,i)=>g.classList.toggle('si',i<n));G.style.setProperty('--carga',Math.min(1,d/Math.max(1,J.vida)));G.classList.toggle('con',d>0);G.classList.toggle('lleno',lleno);
  G.setAttribute('aria-label',`Atacar: ${n?`${suma()} por ${gemasTxt(n)}${x>1?` por ${x}`:''}, `:''}${d} de daño${lleno?', lo derrotas':''}`);{const n=guardados();$('riesgo').textContent=n?`tienes ${n} ♥`:''}
+ {const c=cura(d),t=!d?'':lleno?'¡lo derrotas!':c?`se cura +${c}`:'no se cura';G.classList.toggle('hiere',d>0&&!c);if(t)$('efecto').textContent=t;G.setAttribute('aria-label',G.getAttribute('aria-label')+(t&&!lleno?`, ${t}`:''))}
  $('pedir').disabled=J.ocupado;$('pedir').classList.toggle('vort',J.vort);$('verbo').textContent=J.vort?'Vórtice':'Pedir';if(J.vort)$('riesgo').textContent=J.debe>1?`faltan ${J.debe}`:J.debe?'falta 1':'¡la última!';
  G.disabled=J.ocupado||!total();
  J.r=r;ser.ojoM=.1+Math.min(.5,n?r*1.3:0)}
@@ -509,6 +511,11 @@ async function pierde(c,rep){
  if(J.almas<=0)return fin();
  await finRonda()}
 
+// Herida: un golpe que quita al menos dos tercios de la vida que le queda no lo deja curarse; uno más flojo, sí.
+// La marca del botón Atacar está en ese punto. cura(d) es lo que recuperará tras un golpe de d, antes de darlo
+const HERIDA=2/3,CURA=.25;
+const cura=d=>d>=J.vida*HERIDA?0:Math.min(J.vidaMax-J.vida+d,Math.round(J.vidaMax*CURA));
+$('guardar').style.setProperty('--herida',HERIDA);
 async function descarga(mult){
  const n=J.mano.length,poder=total()*mult,or=[];for(let i=0;i<n;i++)or.push([pos(i),COL[i]]);if(!or.length)or.push([punta(),COL[2]]);
  SON.carga();if(mult===1){ACC.guardar();await espera(.62)}else{ACC.guardar();await espera(.62)}
@@ -516,10 +523,11 @@ async function descarga(mult){
  todas.forEach(o=>{const s=o.scale.x,p=o.position.clone();halo2(o,0x9ff0ff,1);anima(.4,u=>{o.scale.setScalar(s*(1-u)+.001);o.position.set(p.x,p.y+u*.6,p.z)}).then(()=>quita(o))});
  const cabeza=px(378,330,-2.5);
  await Promise.all(or.map(([p,c],i)=>{const s=sprite(halo,{...ADD,color:c,depthTest:false}),lado=(i%2?1:-1)*(1+Math.random()*1.6);s.scale.setScalar(1.1);return espera(i*.05).then(()=>anima(.42,u=>{s.position.lerpVectors(p,cabeza,u);s.position.x+=Math.sin(Math.PI*u)*lado;if(Math.random()<.7)chispas(s.position,c,1,.5)},u=>u*u)).then(()=>{S.remove(s);ser.golpe=Math.min(1.3,ser.golpe+.35);chispas(cabeza,c,8,3)})}));
- SON.impacto();flash('#ffe9b0',Math.min(.34,.14+poder/250));ser.golpe=1.2;ser.m.lean=.07;J.vida-=poder;cifra('-'+poder);pinta();
- di(poder<J.vidaMax*.25?'poquito':'dano');await espera(1.15);ser.m.lean=0;
+ SON.impacto();flash('#ffe9b0',Math.min(.34,.14+poder/250));ser.golpe=1.2;ser.m.lean=.07;const mas=cura(poder);J.vida-=poder;cifra('-'+poder);pinta();
+ di(mas?'poquito':'dano');await espera(1.15);ser.m.lean=0;
  if(J.vida<=0)return sube();
- const cura=Math.min(J.vidaMax-J.vida,Math.round(J.vidaMax*.25));if(cura>0){J.vida+=cura;cifra('+'+cura,1);pinta();SON.vida();for(let i=0;i<4;i++)chispas(cabeza.clone().add(V3((Math.random()-.5)*2,-.6,0)),COL[2],5,1.6);di('cura',{dura:1.1});await espera(.5)}
+ if(!mas){cifra('¡Herido!');ser.golpe=.6;ser.m.nod=.5;SON.quiebra();flash('#ff5a3c',.2);chispas(cabeza,COL[0],22,2.6);di('herido',{dura:1.1});await espera(.8);ser.m.nod=0}
+ else{J.vida+=mas;cifra('+'+mas,1);pinta();SON.vida();for(let i=0;i<4;i++)chispas(cabeza.clone().add(V3((Math.random()-.5)*2,-.6,0)),COL[2],5,1.6);di('cura',{dura:1.1});await espera(.5)}
  await finRonda()}
 // entre una ronda y otra: si el mazo no alcanza para la siguiente, el ser baraja uno nuevo
 async function finRonda(){if(!alcanza()){await espera(.7);di('mazo');await mazoNuevo()}libre()}
