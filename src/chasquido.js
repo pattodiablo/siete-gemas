@@ -10,7 +10,6 @@ export const TEXTOS={titulo:'¡Chasquido final!',boton:'¡Chasquear!',orden:'Toc
 export const GESTO={listo:{i:.45,m:.75,a:.92,n:1,pu:1.5,ry:1.1,rx:-.05,y:.24,z:.8},suelta:{i:.08,m:1.12,a:1,n:1.05,pu:-.25,ry:.85,rx:.16,y:.42,z:1}};
 // el planeta partiéndose, al final de la fila de fases
 export const ICONO='<svg viewBox="0 0 64 64" aria-hidden="true"><path class="rayos" d="M32 1l5 12 10-8-1 12 13-3-7 11 11 6-11 5 8 11-13-3 1 13-10-8-6 13-6-13-10 8 1-13-13 3 8-11-11-5 11-6-7-11 13 3-1-12 10 8z" fill="#ff8a2a"/><circle cx="32" cy="32" r="16" fill="#2c6f86" stroke="#0b0812" stroke-width="3"/><path d="M20 27a13 13 0 0 1 14-8c-5 2-9 5-14 8z" fill="#8ff4e4"/><path d="M33 16l-4 9 7 5-6 7 4 11M36 30l10-3M30 37l-10 2" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 38C6 45 7 50 20 46c12-3 28-13 34-20 5-6 1-8-7-4" fill="none" stroke="#0b0812" stroke-width="6" stroke-linecap="round"/><path d="M17 38C6 45 7 50 20 46c12-3 28-13 34-20 5-6 1-8-7-4" fill="none" stroke="#c3b0ff" stroke-width="3" stroke-linecap="round"/></svg>';
-const TINTES=[0xffffff,0xffc4a8,0xd8b8ff,0xa8ffd0,0xffb0c8,0xb8d4ff];
 
 // ---------- el planeta: una lámina ya partida en pedazos que encajan; uT los separa
 const RADIO=308,ANCHO=1024,ALTO=760;                              // medidas del dibujo original
@@ -24,16 +23,16 @@ export function creaPlaneta(textura,kz,z){
   const r=[Math.random(),Math.random(),Math.random()];
   q.forEach((a,i)=>{for(const[v,c]of[[p,1],[a,0],[q[(i+1)%q.length],0]]){pos.push(v[0]*k,v[1]*k,0);uv.push(v[0]/ANCHO+.5,v[1]/ALTO+.5);cen.push(p[0]*k,p[1]*k);az.push(...r);bar.push(c)}})}
  const g=new T.BufferGeometry(),at=(n,v,t)=>g.setAttribute(n,new T.Float32BufferAttribute(v,t));at('position',pos,3);at('uv',uv,2);at('aC',cen,2);at('aR',az,3);at('aB',bar,1);
- const u={uMap:{value:textura},uT:{value:0},uGrieta:{value:0},uCalor:{value:0},uR:{value:RADIO*k},uTinte:{value:new T.Color(1,1,1)},uA:{value:1},uZ:{value:z}};
+ const u={uMap:{value:textura},uT:{value:0},uGrieta:{value:0},uCalor:{value:0},uR:{value:RADIO*k},uGiro:{value:new T.Matrix3},uA:{value:1},uZ:{value:z}};
  const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,
   vertexShader:`attribute vec2 aC;attribute vec3 aR;attribute float aB;uniform float uT,uR,uZ;varying vec2 vU,vP;varying vec3 vR;varying float vB;
   void main(){vU=uv;vP=position.xy/uR;vB=aB;vR=aR;vec3 d=position-vec3(aC,0.);float e=1.-pow(1.-uT,2.2),l=length(aC)/uR;vec3 g=(aR-.5)*uT*13.;
    d.xz=mat2(cos(g.x),-sin(g.x),sin(g.x),cos(g.x))*d.xz;d.yz=mat2(cos(g.y),-sin(g.y),sin(g.y),cos(g.y))*d.yz;d.xy=mat2(cos(g.z),-sin(g.z),sin(g.z),cos(g.z))*d.xy;
    vec2 dir=normalize(aC+vec2(.001))*(.7+aR.x*2.1)/(.6+l*.5);gl_Position=projectionMatrix*modelViewMatrix*vec4(vec3(aC+dir*e*uR*.95,uZ+aR.y*e*2.2)+d*(1.-.45*uT),1.);}`,
-  fragmentShader:`uniform sampler2D uMap;uniform float uT,uGrieta,uCalor,uA;uniform vec3 uTinte;varying vec2 vU,vP;varying vec3 vR;varying float vB;
+  fragmentShader:`uniform sampler2D uMap;uniform float uT,uGrieta,uCalor,uA;uniform mat3 uGiro;varying vec2 vU,vP;varying vec3 vR;varying float vB;
   float hz(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float rz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1,0)),f.x),mix(hz(i+vec2(0,1)),hz(i+vec2(1,1)),f.x),f.y);}
-  void main(){vec4 t=texture2D(uMap,vU);float r=length(vP),dentro=1.-smoothstep(.95,.99,r);vec3 c=t.rgb*uTinte;
+  void main(){vec4 t=texture2D(uMap,vU);float r=length(vP),dentro=1.-smoothstep(.95,.99,r);vec3 c=max(uGiro*t.rgb,vec3(0.));
    // las grietas pintadas se calientan con cada victoria
    float veta=smoothstep(.1,.42,t.g-t.r*.75)*dentro*(1.-smoothstep(.45,.95,r));c=mix(c,vec3(1.,.36,.07)*(.5+t.g*2.),veta*uCalor);
    // grietas nuevas: bordes de los pedazos, cada vez más
@@ -44,7 +43,9 @@ export function creaPlaneta(textura,kz,z){
    #include <colorspace_fragment>
   }`}));
  m.renderOrder=-19;m.frustumCulled=false;m.userData={z,u,base:{x:378,y:300,k:.6,g:0},foco:0};return m}
-export const tinte=(m,n)=>m.userData.u.uTinte.value.set(TINTES[n%TINTES.length]);
+// cada villano tiene el suyo: el mismo dibujo con los colores girados tantos grados (la cuenta se repite en herramientas/villanos.py)
+export function tinte(m,grados){const q=grados*Math.PI/180,c=Math.cos(q),s=Math.sin(q),a=[.299,.587,.114],K=[.168,.330,-.497,-.328,.035,.292,1.25,-1.05,-.203];
+ m.userData.u.uGiro.value.set(...K.map((k,i)=>a[i%3]*(1-c)+(i%4?0:c)+s*k))}
 // a la espera va detrás del ser; en el chasquido viene al centro. Radio del planeta en píxeles de la ilustración
 const centro=E=>E.ancho?{x:378,y:E.y+355,r:235}:{x:378,y:Math.max(372,(E.y+640)/2+60),r:252};
 export function sitio(m,E,t,calma){const{base:b,foco:f}=m.userData,c=centro(E),v=calma?0:1,s=1+(m.userData.pulso||0);

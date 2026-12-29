@@ -35,10 +35,21 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 Las victorias se acumulan entre partidas (`sg-venc` en `localStorage`) y las grietas del planeta se encienden a medida que se acerca el momento.
 Debajo de la barra de vida, tres círculos muestran cuántas llevas y el icono del planeta marca la meta (`fases()` en `src/juego.js`).
 Al vencer al ser por tercera vez, el planeta viene al centro y un aro se cierra sobre él. Hay que chasquear cuando el aro toca el borde, con tres intentos.
-Si lo destruye, el jugador recupera todas las almas, recibe un corazón y aparece un planeta de otro color. Si no, vuelve a intentarlo tres victorias después.
+Si lo destruye, el jugador recupera todas las almas, recibe un corazón y aparece un planeta de otro color con otro villano; se queda además con la tarjeta del que derrotó. Si no, vuelve a intentarlo tres victorias después.
 
 Para verlo sin ganar, abre el juego con `?chasquido` al final de la dirección, por ejemplo http://localhost:5173/?chasquido. No da premio ni gasta victorias.
 En `src/chasquido.js`, `TEXTOS`, `GESTO` y `REGLA` cambian las palabras, la pose de la mano y la dificultad sin tocar lo demás.
+
+## Tarjetas de villanos
+
+Al destruir un planeta, el jugador recibe la tarjeta de su villano: retrato, planeta en pedazos e historia. Son siete, una por gema, y salen siempre en el orden de `src/villanos.json`; después de la séptima vuelven a empezar y la tarjeta marca ×2.
+El ser del juego es ese villano: lleva sus colores, su adorno y su planeta hasta que el jugador lo destruye. El primero, Morvo, es el ser de siempre.
+La colección se abre con el botón de las cartas, debajo del sonido, y desde el resultado final. No se guarda aparte: sale de `sg-planetas`, así que no hay que cambiar el orden de los villanos ya publicados.
+
+- Nombres, historias y colores: `src/villanos.json`. La ventana y sus textos: `src/tarjetas.js`.
+- Dibujos: `python3 herramientas/villanos.py` (o con el nombre de uno: `... villanos.py bragor`) escribe `public/villanos/`. Para usar una ilustración propia en una tarjeta, guárdala como `herramientas/originales/tarjetas/bragor.png` y corre el script.
+
+Para verlas sin ganar, sin que se guarde nada: `?tarjeta` entrega la primera (`?tarjeta=4`, la cuarta), `?coleccion` abre la colección completa y `?villano=4` pone al cuarto villano en la mesa.
 
 ## Perder la partida
 
@@ -78,6 +89,7 @@ El arte sale de los originales con `python3 herramientas/cargador.py`, que escri
 | --- | --- |
 | `src/juego.js` | Todo el juego: mano, ser, cartas, voces y reglas |
 | `src/chasquido.js` | El planeta del fondo y el chasquido final |
+| `src/tarjetas.js`, `src/villanos.json` | Las tarjetas coleccionables y los siete villanos |
 | `src/derrota.js` | El guantelete que se parte al perder la partida |
 | `src/efectos.js` | Carga y reproduce los efectos de sonido |
 | `src/estilo.css` | Botones, barra, globo de texto y pantalla final |

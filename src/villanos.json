@@ -1,0 +1,23 @@
+[
+ {"id":"morvo","nombre":"Morvo","tipo":"El Tahúr","planeta":"Umbría","gema":"#ff8a2a",
+  "historia":"Creció en un mundo sin amanecer, donde las deudas se pagan con años de vida. A los nueve ya le había ganado la sombra a su maestro. Nunca perdió una apuesta… hasta que hizo trampa contra ti.",
+  "som":[1,1,1],"luz":[1,1,1],"ojo":"#ff7a2a","giro":0},
+ {"id":"bragor","nombre":"Bragor","tipo":"El Conquistador","planeta":"Rescoldo","gema":"#ff2a48",
+  "historia":"En Rescoldo los niños aprenden a marchar antes que a hablar. Bragor conquistó once lunas y no gobernó ninguna: se aburría el mismo día de la victoria. Le faltaba un planeta. El suyo ya no cuenta.",
+  "som":[3.4,0.5,0.45],"luz":[1.12,0.8,0.7],"ojo":"#ff2a1a","giro":-152},
+ {"id":"zarzal","nombre":"Zarzal","tipo":"El Jardinero","planeta":"Silvara","gema":"#2fe06a",
+  "historia":"Cuidaba el último bosque de Silvara y le puso nombre a cada árbol. Un día decidió que las ciudades eran maleza y las podó todas. Aún hablaba con ternura a sus plantas. A nadie más.",
+  "som":[0.65,1.75,0.45],"luz":[0.86,1.06,0.68],"ojo":"#9dff3a","giro":60},
+ {"id":"talasor","nombre":"Talásor","tipo":"El Ahogador","planeta":"Pelagia","gema":"#3f8cff",
+  "historia":"Vivió mil años en el fondo del único mar de Pelagia, escuchando a los barcos reír arriba. Cuando por fin subió, trajo el mar con él. Decía que solo quería compañía.",
+  "som":[0.3,0.95,2.5],"luz":[0.6,0.95,1.12],"ojo":"#4fd0ff","giro":-26},
+ {"id":"vexis","nombre":"Vexis","tipo":"El Falso Oráculo","planeta":"Espejia","gema":"#b04dff",
+  "historia":"En Espejia todo reflejo dice la verdad, y por eso rompió hasta el último espejo. Vendía profecías inventadas y luego las cumplía a la fuerza. Tu victoria fue la única que no vio venir.",
+  "som":[1.9,0.5,2.9],"luz":[0.98,0.84,1.14],"ojo":"#e07aff","giro":-84},
+ {"id":"glaciel","nombre":"Glaciel","tipo":"El Coleccionista","planeta":"Nívora","gema":"#5fe6ff",
+  "historia":"Congelaba lo que amaba para que nunca cambiara: primero una flor, después a su familia, al final Nívora entera. Tenía un lugar reservado para ti en su vitrina. Ahora la pieza de colección es él.",
+  "som":[0.85,1.9,2.6],"luz":[0.72,1.02,1.22],"ojo":"#d8fbff","giro":22},
+ {"id":"midario","nombre":"Midario","tipo":"El Avaro","planeta":"Quilate","gema":"#ffe04a",
+  "historia":"Compró Quilate moneda a moneda y luego cobró por respirar. Mandó fundir su propia cuna para hacerse la corona. Cuando el planeta empezó a partirse, corrió a contar los pedazos.",
+  "som":[2.3,1.35,0.3],"luz":[1.18,0.98,0.56],"ojo":"#ffd23c","giro":142}
+]
