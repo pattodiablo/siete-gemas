@@ -61,6 +61,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes quieta{0%,99%{opacity:1}100%{opacity:0}}
 .b:active{transform:translateY(calc(5*var(--u))) scale(.98)}.b:disabled{opacity:.45;filter:saturate(.4);cursor:default}.b:focus-visible,#son:focus-visible,#otra:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #guardar{left:max(calc(16*var(--u) + var(--si)),calc(50% - 440*var(--u)));background:#dba03c;color:#2a1a10;box-shadow:inset 0 0 0 calc(4*var(--u)) #a8741f,inset 0 calc(-12*var(--u)) 0 #0005,0 calc(6*var(--u)) calc(18*var(--u)) #000a}#pedir,#sigue{right:max(calc(16*var(--u) + var(--sd)),calc(50% - 440*var(--u)));background:var(--oro);color:#2a1a10}
+/* mientras el Vórtice saca sus cartas, el botón Pedir lleva la cuenta */
+#pedir.vort:disabled{background:#1467d8;color:#fff;opacity:1;filter:none}
 /* antes de jugar (explicación, barajado y corte) solo se ve el botón dorado */
 #sigue[hidden],#luego[hidden],.previo #guardar,.previo #pedir,.eligiendo #guardar,.eligiendo #pedir{display:none}
 /* cuando hace falta un corazón: no usarlo (izquierda) o usarlo (el botón dorado) */

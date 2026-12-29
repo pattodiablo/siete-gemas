@@ -24,6 +24,7 @@ Cada vez que `main` llega a GitHub, `.github/workflows/pages.yml` compila el jue
 - Eclipse: te obliga a atacar con el golpe que lleves. Si aún no llevas nada, la ronda termina sin golpe y sin perder un alma.
 - Calavera: hay una sola en el mazo. Pierdes la ronda y un alma al instante, aunque sea la primera carta.
 - Tributo: el ser gana un 15 % de su vida máxima, aunque la tenga llena. No ocupa lugar ni enciende gema, y la ronda sigue.
+- Vórtice: saca tres cartas seguidas y no deja atacar hasta que termina. Las tres valen como siempre; si sale otro Vórtice, la cuenta vuelve a tres. Se corta si la ronda acaba antes: con la séptima gema o un Eclipse se ataca en ese momento, y con una carta repetida o la Calavera se pierde la ronda, salvo que uses un corazón; en ese caso siguen saliendo las que falten.
 - Corazón: se guarda solo en uno de los dos lugares de la mesa y no se pierde entre rondas. Cuando sale una carta repetida o la Calavera, el juego pregunta si usarlo. Si el jugador no lo usa, pierde la ronda y lo conserva. Si no cabe otro, devuelve un alma; con las tres almas, no hace nada.
 - Siete gemas: golpe doble.
 - Chasquido final: cada 3 victorias el jugador puede destruir el planeta del fondo.
@@ -47,13 +48,15 @@ Para verlo sin perder, abre el juego con `?derrota`, por ejemplo http://localhos
 
 ## El mazo
 
-68 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 2 corazones, 3 Eclipse, 3 Tributo y 1 Calavera.
+71 cartas: 52 números (del 1 al 13, cuatro de cada uno), 4 de +3, 3 de ×2, 2 corazones, 3 Eclipse, 3 Tributo, 3 Vórtice y 1 Calavera.
 Las cartas usadas no vuelven: se sigue sacando del mismo mazo hasta que entra uno nuevo completo. Eso nunca pasa a mitad de una ronda, sino en dos momentos, con un barajado corto (`mazoNuevo()`):
 
 - Al vencer al ser, antes de que aparezca el siguiente.
 - Al terminar una ronda, si las cartas que quedan no alcanzan para la ronda más larga posible (`alcanza()`).
 
 Para verlo sin jugar, abre el juego con `?mazo`, por ejemplo http://localhost:5173/?mazo.
+
+Para probar el Vórtice, abre el juego con `?vortice`: será la primera carta de la primera partida.
 
 Si cambias `baraja()`, prueba antes las cantidades con `python3 herramientas/equilibrio.py`.
 
